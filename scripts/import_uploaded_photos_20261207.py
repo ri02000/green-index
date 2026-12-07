@@ -27,7 +27,7 @@ assert len(by_code) == 336
 assert {r["local_image_path"] for r in manifest} == set(images)
 for code,r in by_code.items():
     assert Path(r["local_image_path"]).stem == code
-    assert r["source_kind"] in {"user_supplied_product_photo","official_first_party_local","official_brochure_local"}
+    assert r["source_kind"] in {"user_supplied_product_photo","official_first_party_local","official_brochure_local","official_review_local"}
 csv_path = root / "products.csv"
 with csv_path.open(encoding="utf-8-sig", newline="") as f:
     reader = csv.DictReader(f)
@@ -66,7 +66,7 @@ for filename in ["index.html","share.html"]:
     # Count all locally sourced photographs, not just old categories.
     start=html.index("const photoLocal=DATA.filter")
     end=html.index(";\n",html.index("$('#photoCount').textContent=",start))+1
-    html=html[:start]+ "const photoLocal=DATA.filter(p=>p.image_path&&!/^(https?:)?\\/\\//i.test(p.image_path)).length;$('#photoCount').textContent=\`제품 사진 \${photoLocal}개 · 자체 저장 \${photoLocal}개 · 미확보 \${DATA.length-photoLocal}개\`;" +html[end:]
+    html=html[:start]+ "const photoLocal=DATA.filter(p=>p.image_path&&!/^(https?:)?\\/\\//i.test(p.image_path)).length;$('#photoCount').textContent=`제품 사진 ${photoLocal}개 · 자체 저장 ${photoLocal}개 · 미확보 ${DATA.length-photoLocal}개`;" +html[end:]
     html=html.replace("일부 제품은 이용자 제공 사진을 사용하고, 일부는 도테라 공식 이미지 서버의 사진을 직접 참조합니다.","제품 사진은 홈페이지 내부에 저장된 파일을 사용합니다.")
     path.write_text(html,encoding="utf-8")
 for name,content in images.items():
