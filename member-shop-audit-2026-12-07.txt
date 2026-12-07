@@ -1,0 +1,99 @@
+아로마하루 도테라 한국 회원몰 조사
+2026-12-07 (한국 시각)
+
+조사 범위
+
+회원몰 홈의 상위 카테고리 8개에서 연결된 카테고리 22개와 목록·분기 페이지 31개를 확인했다. 목록과 LRP 소개에서 발견한 상세 주소 389개를 열고 제품번호 중복을 제거했다. 아래의 숫자 1, 25, 49는 해당 카테고리의 페이지 시작 위치다.
+
+1337 에센셜 오일
+1279 퍼스널 케어
+1678 뉴트리션 · 1, 25
+1228 키트 상품
+1226 액세서리 · 1, 25
+1235 힐링 핸즈
+1234 스페셜 오퍼 · 1, 25
+1233 비즈니스 툴
+1225 싱글 오일 · 1, 25
+1227 블랜드 오일 · 1, 25, 49
+27380 방향 오일
+17585 딥블루
+1232 온가드
+17588 이지에어
+17590 다이제스트젠
+26319 메타파워
+26320 수퍼민트
+1230 스킨 케어 · 1, 25
+1231 바디케어
+9371 헤어 케어
+1300 LRP 키트
+1344 콜렉션 키트 · 1, 25, 49
+
+가격과 신규 등록
+
+- 한국 회원몰 상품 상세에 제품번호와 소비자가·회원가·PV가 표시된 일반 상품은 중복 제거 후 334개였다. 아로마하루 기존 상품 205개와 신규 후보 129개가 해당한다.
+- 신규 후보 중 128개는 해당 SKU의 상품 상세에서 활성 ‘담기’가 표시되어 등록했다. 묶음·키트는 독립 SKU로 취급했다. 친환경 비닐 쇼핑백 S·M·L(60204958, 60204959, 60204960)은 10개 묶음이며 낱개 구매만 제한된다.
+- 온가드 포밍 핸드워시 전동 디스펜서 키트 60234550은 국내 SKU 및 구성을 확인했고 상세에 ‘재고없음’이 표시되어 등록을 보류했다. 판매 종료 여부는 확인하지 못했다. https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=34215
+- LRP 목록 제목에 실제 제품번호가 적힌 평생활력 LLV팩 60204799는 LRP 전용 목록 상품으로 등록했다. LRP 전용 가격·PV·현재 구매 가능 여부는 미확인이다. 일반형 LLV 팩 60205388과는 별개다.
+- 기존 신규회원용 키트 분류와 추천 선물 키트 필터를 보존했다. 별도 SKU인 온가드·수퍼쿨링 치약·칫솔 선물세트도 선물 키트에 포함했다.
+- 기존 상품 8개 가격을 수정하고 4개의 빈 소비자가를 채웠다. 가격·PV는 회원몰 상품 상세 화면에 표시된 조회 시점 값이다.
+
+- 31101409 온가드 · 소비자가 69,000원 → 62,100원 / 회원가 52,000원 → 46,800원
+- 60200528 로즈 핸드 로션 · 소비자가 37,000원 → 27,000원
+- 60200550 핸드&바디로션 · 소비자가 33,000원 → 34,000원
+- 60223648 호프 터치 · 소비자가 37,000원 → 27,000원
+- 60227567 베스트 셀러 트리오 키트 · 소비자가 40,000원 → 43,000원 / 회원가 30,000원 → 32,000원
+- 60230115 배쓰바 & 치약 칫솔 선물 세트 · 소비자가 37,000원 → 38,000원
+- 60230116 바디워시 & 치약 칫솔 선물 세트 · 소비자가 49,000원 → 50,000원
+- 60231864 온가드 세탁세제 · 소비자가 64,000원 → 70,000원 / 회원가 48,000원 → 52,000원
+
+회원 크레딧
+
+회원몰 상품 목록의 사진 오른쪽에 있는 보라색 물방울을 SKU에 대조했다. 화면에 표시된 상품 목록 이미지 385장을 검토했다. 등록 상품 257개에 수치를 입력했고 기존 24개는 모두 다시 일치했다. 물방울 미표시 77개와 목록 대조 미완료 15개는 빈 값으로 두고 상태를 다르게 기록했다. ‘정상’과 ‘할인’이 함께 표시된 16개는 각각 member_credit, member_credit_discount에 기록했다. 할인 적용 조건은 확인되지 않았다.
+
+목록 대조 미완료 15개
+- 60223832 페이스&바디 미네랄 썬스크린 스틱
+- 60221671 온가드 비들렛
+- 32011309 신규 등록 패킷
+- 60224967 심플 솔루션 키트
+- 60224964 딥블루 패밀리 키트
+- 60224965 타임리스 뷰티 스타트 키트
+- 60204565 홈 에센셜 키트
+- 60202047 스타트 딥블루 아로마터치 키트
+- 60232723 에센셜 파운데이셔널 키트
+- 60232730 헬씨 데일리 파운데이셔널 키트
+- 60204539 패밀리가드 키트
+- 60204537 오일컬렉션 키트
+- 60204536 다이아몬드 키트
+- 60225086 에브리오일 플러스 키트
+- 60204535 다이아몬드 플러스 키트
+
+LRP 키트 중 제품번호 미확인 16개
+- 파운데이셔널 웰니스 번들(LRP 전용) · 목록 물방울 6.5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=33074
+- 타임리스 뷰티 LRP 키트 · 목록 물방울 7 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=22519
+- 헬씨 에센셜 데일리 샴푸 키트 · 목록 물방울 3 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=17709
+- 도테라 데일리 컨디셔너 LRP 킷 · 목록 물방울 1 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=18093
+- LRP 전용 피부활력 ESC 팩 · 목록 물방울 4.5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=5244
+- NEW DNA LRP 키트 · 목록 물방울 6 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=8205
+- 웰니스 라이프 키트 · 목록 물방울 5.5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27454
+- 딥블루 아로마터치 LRP 키트 · 목록 물방울 11 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=8207
+- 베스트 헬씨 키트 · 목록 물방울 5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27457
+- 릴렉싱 · 목록 물방울 6 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27468
+- 올바디 케어 · 목록 물방울 5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27464
+- LRP 전용 프리미엄 뷰티 맞춤 킷 · 목록 물방울 2 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=17918
+- 마이 버라지 LRP 키트 · 목록 물방울 6.5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=2610
+- 데일리 머스트 키트 · 목록 물방울 5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27458
+- 우먼 웰니스 · 목록 물방울 5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27472
+- 온가드 리빙 · 목록 물방울 5.5 · https://office.doterra.com/ShoppingCart/index.cfm?FuseAction=CategoryShop&CategoryID=27475
+
+상품 상세
+
+라벤더(30111409), 그린만다린(60207784), 안티링클 타이트닝 마스크(60216701), 딥블루 럽(38901309), 딥블루 스틱 + 코파이바(60217643)는 회원몰 상품 소개와 정보 제공고시에서 성분·사용법·주의사항을 대조하고 공유 화면의 초안 표시를 해제했다. 나머지 확인이 덜 된 항목은 초안 표시를 유지했다. 실물 라벨 대조는 범위에 포함되지 않았다.
+
+사진
+
+공개 페이지의 기존 사진 202개를 유지했다. 기존 사진 누락 상품 18개 중 10개와 신규 후보 129개의 상세 원본 주소를 확인했다. 도테라 서비스 약관의 지식재산권 조항은 재게시 시 명시적 서면 동의를 요구한다. 아로마하루 공개 게시에 적용되는 허용 근거가 확인된 원본은 0개다. SKU별 원본 주소와 개별 보류 사유는 별도 이미지 조사 CSV에 있다.
+
+https://office.doterra.com/index.cfm?Fuse=public/Files&Page=TermsOfUse
+https://www.doterra.com/KR/ko_KR/images
+
+조회는 상품 표시 확인에 한정했다. 주문·결제·LRP 생성·회원정보 변경은 수행하지 않았다.
