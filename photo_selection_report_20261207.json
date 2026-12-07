@@ -1,0 +1,19 @@
+{
+  "products": 349,
+  "registered": 347,
+  "replaced": 71,
+  "added": 11,
+  "external_image_paths": 0,
+  "missing": [
+    {
+      "code": "32011309",
+      "name": "신규 등록 패킷"
+    },
+    {
+      "code": "60204536",
+      "name": "다이아몬드 키트"
+    }
+  ],
+  "visual_review": "remaining candidates pending",
+  "prior_images_preserved_in_git": true
+}
