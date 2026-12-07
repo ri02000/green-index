@@ -1,4 +1,4 @@
-name: Import uploaded Aromaharu photographs
+name: Import uploaded Aromaharu photographs (validated manifest)
 on:
   push:
     branches: [photo-upload-20261207]
