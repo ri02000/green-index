@@ -1,4 +1,4 @@
-/* Aromaharu shopping list, v2. No order or payment is submitted. */
+/* Aromaharu shopping list, v3. No order or payment is submitted. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -43,6 +43,14 @@
   #ah-cart .ah-cart-foot{overflow:auto;max-height:57vh}
   @media(max-width:540px){#ah-cart .ah-cart-summary strong{font-size:15px}#ah-cart .ah-cart-summary{gap:5px 10px}#ah-cart .ah-cart-foot{max-height:57dvh}}
   #ah-cart .ah-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 14px;padding:13px 0;border-bottom:1px solid #EEE7F2}
+  #ah-cart .ah-cart-product{display:flex;gap:12px;align-items:flex-start;min-width:0}
+  #ah-cart .ah-cart-info{min-width:0;flex:1}
+  #ah-cart .ah-cart-photo{width:86px;height:104px;flex:0 0 86px;display:flex;align-items:center;justify-content:center;background:white;border:1px solid #EEE7F2;border-radius:9px;overflow:hidden}
+  #ah-cart .ah-cart-photo img{width:100%;height:100%;object-fit:contain}
+  #ah-cart .ah-cart-photo [hidden]{display:none}
+  #ah-cart .ah-cart-photo span{font-size:10px;color:#796D81;text-align:center;padding:4px}
+  #ah-cart .ah-cart-qty{align-self:start}
+  @media(max-width:540px){#ah-cart .ah-cart-row{grid-template-columns:minmax(0,1fr);gap:8px}#ah-cart .ah-cart-photo{width:76px;height:92px;flex-basis:76px}#ah-cart .ah-cart-qty{justify-content:flex-end}#ah-cart .ah-cart-row>button{grid-row:3;margin-top:-43px;align-self:center}}
   #ah-cart .ah-cart-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
   #ah-cart small{font-size:12px;color:#6C6274;line-height:1.5}
   #ah-cart .ah-cart-qty{display:flex;align-items:center;gap:8px;justify-content:flex-end}
@@ -95,8 +103,14 @@
     get('ah-cart-list').innerHTML=[...cart].map(([code,qty])=>{
       const p=byCode.get(code),a=number(p.price_krw),b=number(p.member_price_krw),c=number(p.member_credit),v=number(p.pv);
       const line=(label,value,format=fmt)=>'<small class="ah-cart-line">'+label+' '+shown(value,format)+(value===null?'':' × '+qty+' = <b>'+format(value*qty)+'</b>')+'</small>';
-      return '<div class="ah-cart-row"><div><div class="ah-cart-name">'+esc(p.name)+'</div><small>#'+esc(code)+(p.volume?' · '+esc(p.volume):'')+'</small>'+line('소비자가',a,money)+line('회원가',b,money)+'<div class="ah-cart-credit-line">'+line(drop+'물방울',c)+'</div>'+line('PV',v)+'</div><div class="ah-cart-qty"><button type="button" class="btn subtle" data-ah-action="minus" data-ah-code="'+esc(code)+'" aria-label="'+esc(p.name)+' 수량 줄이기" '+(qty===1?'disabled':'')+'>−</button><span>'+qty+'</span><button type="button" class="btn subtle" data-ah-action="plus" data-ah-code="'+esc(code)+'" aria-label="'+esc(p.name)+' 수량 늘리기" '+(qty>=99?'disabled':'')+'>+</button></div><button type="button" class="btn outline" data-ah-action="remove" data-ah-code="'+esc(code)+'" style="justify-self:start;font-size:12px">삭제</button></div>';
+      const img=p.image_path?'<img src="'+esc(p.image_path)+'" alt="'+esc(p.name)+' 제품 사진" loading="lazy"><span hidden>사진 불러오기 실패</span>':'<span>제품 사진 미확보</span>';
+      return '<div class="ah-cart-row"><div class="ah-cart-product"><div class="ah-cart-photo">'+img+'</div><div class="ah-cart-info"><div class="ah-cart-name">'+esc(p.name)+'</div><small>#'+esc(code)+(p.volume?' · '+esc(p.volume):'')+'</small>'+line('소비자가',a,money)+line('회원가',b,money)+'<div class="ah-cart-credit-line">'+line(drop+'물방울',c)+'</div>'+line('PV',v)+'</div></div><div class="ah-cart-qty"><button type="button" class="btn subtle" data-ah-action="minus" data-ah-code="'+esc(code)+'" aria-label="'+esc(p.name)+' 수량 줄이기" '+(qty===1?'disabled':'')+'>−</button><span>'+qty+'</span><button type="button" class="btn subtle" data-ah-action="plus" data-ah-code="'+esc(code)+'" aria-label="'+esc(p.name)+' 수량 늘리기" '+(qty>=99?'disabled':'')+'>+</button></div><button type="button" class="btn outline" data-ah-action="remove" data-ah-code="'+esc(code)+'" style="justify-self:start;font-size:12px">삭제</button></div>';
     }).join('')||'<p style="text-align:center;padding:30px 0;color:#6C6274">아직 담긴 상품이 없어요.</p>';
+    get('ah-cart-list').querySelectorAll('.ah-cart-photo img').forEach(img=>{
+      const fail=()=>{img.hidden=true;img.nextElementSibling.hidden=false;};
+      img.addEventListener('error',fail,{once:true});
+      if(img.complete&&!img.naturalWidth)fail();
+    });
     for(const k of ['retail','member','saving','credit','pv']){
       get('ah-cart-'+k).textContent=totalText(s,k,['retail','member','saving'].includes(k)?money:fmt);
     }
