@@ -1,0 +1,22 @@
+name: Import uploaded Aromaharu photographs
+on:
+  push:
+    branches: [photo-upload-20261207]
+    paths: ['.github/workflows/import_aromaharu_upload_20261207.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and unpack supplied photos
+        run: python3 scripts/import_uploaded_photos_20261207.py
+      - name: Commit verified local photographs to staging branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add product-images/ products.csv index.html share.html photo_import_20261207.json
+          git add -u -- aromaharu-upload-01.zip aromaharu-upload-02.zip
+          git commit -m "Import 336 supplied product photos and remove external image links"
+          git push origin HEAD:photo-upload-20261207
