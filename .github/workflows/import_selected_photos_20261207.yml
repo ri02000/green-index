@@ -1,0 +1,24 @@
+name: Import selected product photos
+on:
+  push:
+    branches: [photo-selection-20261207]
+    paths: ['.github/workflows/import_selected_photos_20261207.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install image validation library
+        run: python3 -m pip install Pillow
+      - name: Validate and import selected photographs
+        run: python3 scripts/import_selected_photos_20261207.py
+      - name: Commit verified photos to staging
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add product-images/ products.csv index.html share.html photo_selection_manifest_20261207.csv photo_selection_report_20261207.json
+          git add -u -- aromaharu-selected-photo-update.zip
+          git commit -m "Replace 71 selected photos and add 11 missing product photos"
+          git push origin HEAD:photo-selection-20261207
