@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-07",
+  "official_list": "https://www.doterra.com/KR/ko_KR/pl/recommended-gifts",
+  "page1": 24,
+  "page2": 2,
+  "page2_basis": "user screenshots; direct page 2 retrieval failed",
+  "existing_name_matches": [
+    "20471409",
+    "60200618",
+    "60205625",
+    "60209969",
+    "60225151",
+    "60224138",
+    "60208743",
+    "60211024",
+    "60205876",
+    "21141309",
+    "60214095",
+    "60230116",
+    "60230115"
+  ],
+  "new_sku_matches": [
+    {
+      "code": "60230106",
+      "name": "딥블루 스틱 & 럽 선물세트",
+      "source": "https://www.doterra.com/KR/ko_KR/p/strong-and-simple-deep-blue-kit"
+    },
+    {
+      "code": "60230114",
+      "name": "헤어케어 선물 세트",
+      "source": "https://shop.doterra.com/KR/ko_KR/shop/hair-care-gift-set/"
+    },
+    {
+      "code": "60228266",
+      "name": "우먼 에센셜 릴렉스 키트",
+      "source": "https://shop.doterra.com/KR/ko_KR/shop/womens-essential-relaxation-kit/"
+    },
+    {
+      "code": "60205388",
+      "name": "LLV 팩",
+      "source": "https://shop.doterra.com/KR/ko_KR/shop/lifelong-vitality-pack/"
+    },
+    {
+      "code": "60217643",
+      "name": "딥블루 스틱 + 코파이바",
+      "source": "https://shop.doterra.com/KR/ko_KR/shop/deep-blue-stick/"
+    },
+    {
+      "code": "60224684",
+      "name": "블루밍 트리오",
+      "source": "https://shop.doterra.com/KR/ko_KR/shop/blooming-trio/"
+    },
+    {
+      "code": "60216701",
+      "name": "안티링클 타이트닝 마스크",
+      "source": "https://www.doterra.com/KR/ko_KR/p/anti-wrinkle-tightening-mask"
+    },
+    {
+      "code": "60227613",
+      "name": "이모르텔 듀얼 포 페이스 앤 헤어",
+      "source": "https://www.doterra.com/KR/ko_KR/p/face-scalp-beauty-massager"
+    },
+    {
+      "code": "38901309",
+      "name": "딥블루럽",
+      "source": "https://www.doterra.com/KR/ko_KR/p/deep-blue-rub"
+    }
+  ],
+  "remaining": [
+    {
+      "name": "퓨어 화이트닝 마스크 26g×5매",
+      "reason": "SKU unresolved"
+    },
+    {
+      "name": "온가드&수퍼쿨링 치약&칫솔 선물 세트",
+      "reason": "current item SKU not directly confirmed"
+    },
+    {
+      "name": "세레니티 레스트풀 시스템",
+      "reason": "SKU unresolved"
+    },
+    {
+      "name": "우먼 에스트로지 트리플 키트",
+      "reason": "SKU unresolved"
+    }
+  ],
+  "notes": "Existing 13 matched by name/form/size, not all independently SKU reverified. New 9 have official SKU evidence. Price freshness and photos outstanding."
+}
