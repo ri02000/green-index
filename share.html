@@ -279,4 +279,4 @@ $('#search').oninput=render;$('#category').onchange=render;$('#tagfilter').oncha
 $('#sharebtn').onclick=async()=>{const link=new URL('share.html#s='+[...selection].join(','),location.href).href; if(location.protocol==='file:'){window.open(link,'_blank','noopener');return}try{await navigator.clipboard.writeText(link);$('#sharebtn').textContent='✓ 링크 복사 완료';setTimeout(()=>$('#sharebtn').textContent='🔗 선택 제품 링크 복사',2300)}catch(e){prompt('맞춤 URL 복사',link)}};
 if(location.protocol==='file:')$('#sharebtn').innerHTML='🔍 공유 화면 미리보기';
 if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?location.hash.slice(3):'').split(',').filter(x=>byCode.has(x));let shared=codes.map(c=>byCode.get(c)).filter(Boolean);$('#shareinfo').textContent=`${shared.length}개 제품 안내`;$('#sharedItems').innerHTML=shared.map(p=>card(p,true)).join('')||'<div class="empty">선택된 제품이 없거나 해당 제품번호가 목록에 없습니다.</div>';bindCards($('#sharedItems'));}else render();
-</script><script src="cart.js?v=2"></script></body></html>
+</script><script src="cart.js?v=3"></script></body></html>
