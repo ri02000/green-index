@@ -222,43 +222,69 @@ function oilPhotoClass(p){
  const n=oilSize(p);if(!n)return '';
  return 'oil-photo oil-photo-'+n+' '+(p.image_path?.startsWith('photos/')?'oil-local':'oil-official');
 }
-function normalizeOilPhoto(img){
- if(!img.naturalWidth||!img.classList.contains('oil-local'))return;
- const cw=window.innerWidth;
- const n=img.classList.contains('oil-photo-15')?'15':img.classList.contains('oil-photo-5')?'5':'10';
- const target=cw<=700?({'15':148,'5':118,'10':134}[n]):({'15':188,'5':150,'10':168}[n]);
- try{
-  let can=document.createElement('canvas');can.width=120;can.height=120;
-  const ctx=can.getContext('2d',{willReadFrequently:true});
-  if(!ctx)return;
-  ctx.drawImage(img,0,0,120,120);
-  const pix=ctx.getImageData(0,0,120,120).data;
-  let top=120,bottom=-1;
-  for(let y=0;y<120;y++){
-   let seen=0;
-   for(let x=18;x<102;x++){
-    let i=(y*120+x)*4, r=pix[i],g=pix[i+1],b=pix[i+2],alpha=pix[i+3];
-    if(alpha>110 && (r+g+b<610 || Math.min(r,g,b)<140))seen++;
-   }
-   if(seen>=4){top=Math.min(top,y);bottom=Math.max(bottom,y)}
+/* Measure actual bottle silhouette, not the enclosing image's white margin. */
+function bottleBounds(pix,w,h){
+ const rows=[],left=[],right=[];
+ for(let y=0;y<h;y++){
+  let count=0,l=w,r=-1;
+  for(let x=Math.floor(w*.12);x<Math.ceil(w*.88);x++){
+   const i=(y*w+x)*4,R=pix[i],G=pix[i+1],B=pix[i+2],A=pix[i+3];
+   if(A>135&&(R+G+B<435||Math.min(R,G,B)<95)){count++;l=Math.min(l,x);r=Math.max(r,x)}
   }
-  if(bottom-top<22)return; /* avoid aggressive scaling of unusual packaging */
-  const h=img.clientHeight||250;
-  const apparent=(bottom-top+1)*h/120;
-  const factor=Math.min(1.5,Math.max(.65,target/apparent));
-  const center=(top+bottom+1)/240;
-  const dy=Math.min(38,Math.max(-38,(.5-center)*h*factor));
-  img.style.transform='translateY('+dy.toFixed(1)+'px) scale('+factor.toFixed(3)+')';
- }catch(e){/* fallback to CSS normalization */}
+  rows.push(count);left.push(l);right.push(r);
+ }
+ const peak=Math.max(...rows);if(peak<3)return null;
+ const threshold=Math.max(2,Math.ceil(peak*.23));
+ let top=-1,bottom=-1,start=-1,last=-1;
+ for(let y=0;y<=h;y++){
+  if(y<h&&rows[y]>=threshold){if(start<0)start=y;last=y}
+  else if(start>=0&&(y===h||y-last>Math.max(2,Math.round(h*.014)))){
+   if(last-start>bottom-top||top<0){top=start;bottom=last}
+   start=-1;last=-1;
+  }
+ }
+ if(top<0||bottom-top<h*.22)return null;
+ const ls=[],rs=[];for(let y=top;y<=bottom;y++)if(rows[y]>=threshold){ls.push(left[y]);rs.push(right[y])}
+ ls.sort((a,b)=>a-b);rs.sort((a,b)=>a-b);
+ const l=ls[Math.floor(ls.length*.08)],r=rs[Math.floor(rs.length*.92)];
+ const bh=bottom-top+1,bw=r-l+1;
+ if(bw/bh<.09||bw/bh>.72||l<=w*.12||r>=w*.88-1)return null;
+ return {top:top/h,bottom:(bottom+1)/h,centerX:(l+r+1)/(2*w),width:bw/w};
+}
+const oilBoundsCache=new WeakMap();
+function normalizeOilPhoto(img){
+ if(!img.naturalWidth||!img.naturalHeight||!img.classList.contains('oil-photo'))return;
+ const area=img.closest('.photo');if(!area||!area.clientWidth||!area.clientHeight)return;
+ try{
+  let box=oilBoundsCache.get(img);
+  if(box===undefined){
+   const c=document.createElement('canvas'),ratio=180/Math.max(img.naturalWidth,img.naturalHeight);
+   c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+   const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+   ctx.drawImage(img,0,0,c.width,c.height);box=bottleBounds(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+   oilBoundsCache.set(img,box);
+  }
+  if(!box)return; /* Unusual packaging: retain original CSS layout. */
+  const n=img.classList.contains('oil-photo-15')?'15':img.classList.contains('oil-photo-5')?'5':'10';
+  const targets=window.innerWidth<=700?{'15':148,'5':118,'10':134}:{'15':188,'5':150,'10':168};
+  const aspect=img.naturalWidth/img.naturalHeight,body=box.bottom-box.top;
+  const target=Math.min(targets[n],area.clientHeight-24,area.clientWidth*.70*body/(aspect*box.width));
+  if(target<50)return;
+  const height=target/body,width=height*aspect;
+  if(height>area.clientHeight*4||width>area.clientWidth*4)return;
+  const baseline=area.clientHeight-14;
+  Object.assign(img.style,{position:'absolute',height:height+'px',width:width+'px',maxWidth:'none',maxHeight:'none',left:(area.clientWidth/2-width*box.centerX)+'px',top:(baseline-height*box.bottom)+'px',transform:'none',objectFit:'contain'});
+  img.dataset.bottleNormalized='true';
+ }catch(e){/* Preserve CSS fallback if pixels cannot be measured. */}
 }
 function bindOilPhotos(root){
- root.querySelectorAll('img.oil-local').forEach(img=>{
+ root.querySelectorAll('img.oil-photo').forEach(img=>{
   if(img.complete&&img.naturalWidth)normalizeOilPhoto(img);
   else img.addEventListener('load',()=>normalizeOilPhoto(img),{once:true});
  });
 }
 window.addEventListener('resize',()=>{
- document.querySelectorAll('img.oil-local').forEach(img=>{if(img.complete&&img.naturalWidth)normalizeOilPhoto(img)});
+ document.querySelectorAll('img.oil-photo').forEach(img=>{if(img.complete&&img.naturalWidth)normalizeOilPhoto(img)});
 },{passive:true});
 
 function photoForCard(p){
