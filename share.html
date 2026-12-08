@@ -227,7 +227,7 @@ function bottleBounds(pix,w,h){
  const rows=[],left=[],right=[];
  for(let y=0;y<h;y++){
   let count=0,l=w,r=-1;
-  for(let x=Math.floor(w*.12);x<Math.ceil(w*.88);x++){
+  for(let x=0;x<w;x++){
    const i=(y*w+x)*4,R=pix[i],G=pix[i+1],B=pix[i+2],A=pix[i+3];
    if(A>135&&(R+G+B<435||Math.min(R,G,B)<95)){count++;l=Math.min(l,x);r=Math.max(r,x)}
   }
@@ -248,7 +248,7 @@ function bottleBounds(pix,w,h){
  ls.sort((a,b)=>a-b);rs.sort((a,b)=>a-b);
  const l=ls[Math.floor(ls.length*.08)],r=rs[Math.floor(rs.length*.92)];
  const bh=bottom-top+1,bw=r-l+1;
- if(bw/bh<.09||bw/bh>.72||l<=w*.12||r>=w*.88-1)return null;
+ if(bw/bh<.09||bw/bh>.72)return null;
  return {top:top/h,bottom:(bottom+1)/h,centerX:(l+r+1)/(2*w),width:bw/w};
 }
 const oilBoundsCache=new WeakMap();
