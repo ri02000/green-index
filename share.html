@@ -345,7 +345,10 @@ function bindOilPhotos(root){
   else img.addEventListener('load',()=>normalizeOilPhoto(img),{once:true});
  });
 }
+let oilLayoutWidth=window.innerWidth;
 window.addEventListener('resize',()=>{
+ if(window.innerWidth===oilLayoutWidth)return;
+ oilLayoutWidth=window.innerWidth;
  document.querySelectorAll('img.oil-photo').forEach(img=>{if(img.complete&&img.naturalWidth)normalizeOilPhoto(img)});
 },{passive:true});
 
@@ -421,28 +424,71 @@ $('#sharebtn').onclick=async()=>{const link=new URL('share.html#s='+[...selectio
 if(location.protocol==='file:')$('#sharebtn').innerHTML='🔍 공유 화면 미리보기';
 if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?location.hash.slice(3):'').split(',').filter(x=>byCode.has(x));let shared=codes.map(c=>byCode.get(c)).filter(Boolean);$('#shareinfo').textContent=`${shared.length}개 제품 안내`;$('#sharedItems').innerHTML=shared.map(p=>card(p,true)).join('')||'<div class="empty">선택된 제품이 없거나 해당 제품번호가 목록에 없습니다.</div>';bindCards($('#sharedItems'));}else render();
 
-/* Equalize mobile rows after render and cart-button insertion, without hiding content. */
+/* Equalize mobile rows without ever collapsing the live scrollable list.
+   Chrome mobile toolbar changes viewport height while scrolling. Only a layout
+   width/content/font change can require a fresh intrinsic-height measurement. */
 (()=>{
  const mq=window.matchMedia('(max-width:540px)');
  const roots=[document.getElementById('items'),document.getElementById('sharedItems')].filter(Boolean);
+ const states=new WeakMap(),dirty=new Set(roots);
  let pending=false;
+ function measureHeight(cards){
+  // Measure text/actions in a detached-from-flow stage; no images or live row changes.
+  const specs=cards.map(card=>{
+   const body=card.querySelector('.prod-body'),css=getComputedStyle(card);
+   return body?{body,width:body.getBoundingClientRect().width,border:(parseFloat(css.borderTopWidth)||0)+(parseFloat(css.borderBottomWidth)||0)}:null;
+  }).filter(x=>x&&x.width>0);
+  if(!specs.length)return 186;
+  const stage=document.createElement('div');stage.setAttribute('aria-hidden','true');stage.inert=true;
+  Object.assign(stage.style,{position:'fixed',left:'-10000px',top:'0',width:'1px',height:'0',overflow:'hidden',visibility:'hidden',pointerEvents:'none',contain:'layout style paint'});
+  const measurements=specs.map(({body,width,border})=>{
+   const shell=document.createElement('div');shell.className='product';
+   Object.assign(shell.style,{display:'block',width:width+'px',height:'auto',minHeight:'0',maxHeight:'none',border:'0',padding:'0',overflow:'visible',transform:'none'});
+   const clone=body.cloneNode(true);
+   Object.assign(clone.style,{width:'100%',minWidth:'0',height:'auto',minHeight:'0',flex:'none'});
+   shell.append(clone);stage.append(shell);return {clone,border};
+  });
+  document.body.append(stage);
+  try{return Math.ceil(Math.max(186,...measurements.map(({clone,border})=>clone.getBoundingClientRect().height+border)));}
+  finally{stage.remove();}
+ }
  function equalize(){
   pending=false;
   for(const root of roots){
-   root.style.removeProperty('--mobile-card-height');
-   if(!mq.matches||!root.getClientRects().length||!root.clientWidth)continue;
+   const previous=states.get(root),width=root.clientWidth;
+   if(!mq.matches){
+    if(previous){root.style.removeProperty('--mobile-card-height');states.delete(root);}
+    dirty.delete(root);continue;
+   }
+   if(!width||!root.getClientRects().length)continue;
+   if(previous&&previous.width===width&&!dirty.has(root))continue;
+   dirty.delete(root);
    const cards=Array.from(root.querySelectorAll(':scope > .product'));
-   if(!cards.length)continue;
-   const height=Math.ceil(Math.max(186,...cards.map(card=>card.getBoundingClientRect().height)));
-   root.style.setProperty('--mobile-card-height',height+'px');
+   if(!cards.length){if(previous)root.style.removeProperty('--mobile-card-height');states.delete(root);continue;}
+   const first=cards[0],last=cards[cards.length-1];
+   const sameList=previous&&previous.width===width&&previous.first===first&&previous.last===last&&previous.count===cards.length;
+   const measured=measureHeight(cards);
+   // Do not shorten the same list after a cart-button text change.
+   const height=sameList?Math.max(previous.height,measured):measured;
+   if(!previous||height!==previous.height)root.style.setProperty('--mobile-card-height',height+'px');
+   states.set(root,{width,height,first,last,count:cards.length});
    for(const img of root.querySelectorAll('img.oil-photo'))if(img.complete&&img.naturalWidth)normalizeOilPhoto(img);
    for(const img of root.querySelectorAll('img[data-photo-sku]'))if(enlargedCardBounds.has(img))fitEnlargedCardPhoto(img);
   }
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(equalize);}}
- for(const root of roots)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+ for(const root of roots)new MutationObserver(records=>{
+  // List replacement or cart action content can affect text height; lazy image
+  // loading, image-error messages and other photo mutations cannot.
+  if(records.some(r=>r.target===root||(r.target.nodeType===1&&r.target.closest('.prod-body')))){
+   dirty.add(root);schedule();
+  }
+ }).observe(root,{childList:true,subtree:true});
  window.addEventListener('resize',schedule,{passive:true});
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(schedule);for(const root of roots)observer.observe(root);
+ }
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const root of roots)dirty.add(root);schedule();});
  schedule();
 })();
 
