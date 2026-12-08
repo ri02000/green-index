@@ -373,7 +373,14 @@ function memberCreditDetail(p){
 }
 
 /* Measure the white margins of reviewed card photos and fit the product within the photo area. */
-const enlargedCardSkus=new Set(["60202047","60230837","60222864","60224967","60227587","60225086","60217099","60232723","60230078","60204537","60233301","60222782","60230929","60230940","60230950","60224280","60228431","60234801","60204565","60232730","60230114","60216080","60204539","60224965","60233634","60233635","60205940","60205942","60204799","60205388","60206176","60229960","60200566","60223323","60215451","60230351"]);
+const enlargedCardSkus=new Set(["60202047","60230837","60222864","60224967","60227587","60225086","60217099","60232723","60230078","60204537","60233301","60222782","60230929","60230940","60230950","60224280","60228431","60234801","60204565","60232730","60230114","60216080","60204539","60224965","60233634","60233635","60205940","60205942","60204799","60205388","60206176","60229960","60200566","60223323","60215451"]);
+// Bottle top/bottom and group left/right were measured on the current source photos.
+const trueMemoryCardPhotos={
+ "60229128":{width:976,height:1500,left:146,right:827,top:159,bottom:1419},
+ "60230352":{width:600,height:900,left:32,right:568,top:207,bottom:693},
+ "60230351":{width:566,height:819,left:98,right:468,top:200,bottom:619}
+};
+const trueMemoryWidestGroup=Math.max(...Object.values(trueMemoryCardPhotos).map(p=>(p.right-p.left)/(p.bottom-p.top)));
 const enlargedCardBounds=new WeakMap();
 const enlargedCardObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries){const img=e.target.querySelector('img[data-photo-sku]');if(img&&enlargedCardBounds.has(img))fitEnlargedCardPhoto(img);}}):null;
 function fitEnlargedCardPhoto(img){
@@ -382,11 +389,24 @@ function fitEnlargedCardPhoto(img){
  const ratio=img.naturalHeight/img.naturalWidth;
  const mobile=window.innerWidth<=540;
  const targetWidth=stage.clientWidth*(mobile?.86:.65),targetHeight=Math.min(stage.clientHeight*.68,mobile?152:Infinity);
- const width=Math.min(targetWidth/b.w,targetHeight/(b.h*ratio));
+ const bottleHeight=Math.min(148,stage.clientWidth*.86/trueMemoryWidestGroup,stage.clientHeight*.72);
+ const width=b.bottleHeight?bottleHeight/(b.bottleHeight*ratio):Math.min(targetWidth/b.w,targetHeight/(b.h*ratio));
  Object.assign(img.style,{position:'absolute',left:'50%',top:'50%',width:width+'px',height:'auto',maxWidth:'none',maxHeight:'none',flexShrink:'0',transform:'translate('+(-b.cx*100)+'%,'+(-b.cy*100)+'%)',transformOrigin:'center'});
 }
 function prepareEnlargedCardPhoto(img){
- if(img.classList.contains('oil-photo-10')||!enlargedCardSkus.has(img.dataset.photoSku)||!img.naturalWidth)return;
+ if(!img.naturalWidth||img.classList.contains('oil-photo-10'))return;
+ const photo=trueMemoryCardPhotos[img.dataset.photoSku];
+ if(photo&&img.naturalWidth===photo.width&&img.naturalHeight===photo.height){
+   enlargedCardBounds.set(img,{
+     bottleHeight:(photo.bottom-photo.top)/photo.height,
+     cx:(photo.left+photo.right)/(2*photo.width),
+     cy:(photo.top+photo.bottom)/(2*photo.height)
+   });
+   fitEnlargedCardPhoto(img);
+   if(enlargedCardObserver)enlargedCardObserver.observe(img.parentElement);
+   return;
+ }
+ if(!enlargedCardSkus.has(img.dataset.photoSku))return;
  try{
  const canvas=document.createElement('canvas'),scale=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));
  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
