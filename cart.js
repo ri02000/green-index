@@ -1,8 +1,9 @@
-/* Aromaharu shopping list, v4. No order or payment is submitted. */
+/* Aromaharu shopping list, v5. No order or payment is submitted. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
   const get = id => document.getElementById(id);
+  const transferAccount = Object.freeze({bank:'국민은행',number:'49100-01-377483',holder:'김경숙'});
   const number = v => v == null || String(v).trim() === '' || !Number.isFinite(Number(v)) || Number(v)<0 ? null : Number(v);
   const money = n => n.toLocaleString('ko-KR') + '원';
   const fmt = n => n.toLocaleString('ko-KR',{maximumFractionDigits:8});
@@ -42,6 +43,14 @@
   #ah-cart .ah-cart-credit-line{font-weight:700;color:#68477F}
   #ah-cart .ah-cart-foot{overflow:auto;max-height:50vh;max-height:50dvh;overscroll-behavior:contain}
   #ah-cart .ah-cart-note:empty{display:none}
+  #ah-cart .ah-cart-transfer{margin-top:14px;padding:12px 13px;border:1px solid #E4D9EB;border-radius:12px;background:#FAF7FC;min-width:0}
+  #ah-cart .ah-cart-transfer h3{font-size:14px;margin:0 0 8px;color:#493454}
+  #ah-cart .ah-cart-transfer-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+  #ah-cart .ah-cart-transfer-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+  #ah-cart .ah-cart-transfer-number{font-size:17px;font-weight:800;letter-spacing:.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text}
+  #ah-cart #ah-cart-copy-account{min-height:40px;padding:8px 10px;font-size:12px;flex-shrink:0}
+  #ah-cart .ah-cart-transfer .ah-cart-note{margin-top:7px}
+  @media(max-width:540px){#ah-cart .ah-cart-transfer-number{font-size:16px}#ah-cart .ah-cart-transfer{padding:10px}}
   @media(max-width:540px){#ah-cart .ah-cart-summary strong{font-size:15px}#ah-cart .ah-cart-summary{gap:5px 10px}#ah-cart .ah-cart-foot{max-height:46dvh}}
   #ah-cart .ah-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 14px;padding:13px 0;border-bottom:1px solid #EEE7F2}
   #ah-cart .ah-cart-product{display:flex;gap:12px;align-items:flex-start;min-width:0}
@@ -74,7 +83,7 @@
   const live=document.createElement('div');live.id='ah-cart-live';live.setAttribute('role','status');live.setAttribute('aria-live','polite');document.body.append(live);
   const dialog=document.createElement('dialog');dialog.id='ah-cart';dialog.setAttribute('aria-labelledby','ah-cart-title');
   const drop='<svg class="ah-credit-icon" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 0C17 9 2 20 2 29a16 16 0 0 0 32 0C34 20 19 9 18 0Z"/></svg>';
-  dialog.innerHTML='<div class="ah-cart-head"><h2 id="ah-cart-title">장바구니</h2><button type="button" class="btn subtle" id="ah-cart-close">닫기 ✕</button></div><div class="ah-cart-body"><div id="ah-cart-list"></div></div><div class="ah-cart-foot"><div class="ah-cart-summary" aria-live="polite"><div><small>소비자가 합계</small><strong id="ah-cart-retail"></strong></div><div><small>회원가 합계</small><strong id="ah-cart-member"></strong></div><div><small>회원가 구매 시 절약액</small><strong id="ah-cart-saving"></strong></div><div class="ah-cart-credit"><small>'+drop+'물방울 크레딧 합계</small><strong id="ah-cart-credit"></strong></div><div><small>PV 합계</small><strong id="ah-cart-pv"></strong></div><div><small>총 상품 수량</small><strong id="ah-cart-count"></strong></div></div><p class="ah-cart-note" id="ah-cart-missing"></p><p class="ah-cart-note">등록된 정상 회원 크레딧 기준입니다. 할인 크레딧·배송비·재고·가입 조건은 별도 확인이 필요합니다. 실제 주문이나 결제는 이루어지지 않습니다.</p><div class="ah-cart-actions"><button type="button" class="btn subtle" id="ah-cart-clear">전체 비우기</button><button type="button" class="btn" id="ah-cart-copy">상품 목록 복사</button></div><p class="ah-cart-note" id="ah-cart-message" role="status"></p></div>';
+  dialog.innerHTML='<div class="ah-cart-head"><h2 id="ah-cart-title">장바구니</h2><button type="button" class="btn subtle" id="ah-cart-close">닫기 ✕</button></div><div class="ah-cart-body"><div id="ah-cart-list"></div></div><div class="ah-cart-foot"><div class="ah-cart-summary" aria-live="polite"><div><small>소비자가 합계</small><strong id="ah-cart-retail"></strong></div><div><small>회원가 합계</small><strong id="ah-cart-member"></strong></div><div><small>회원가 구매 시 절약액</small><strong id="ah-cart-saving"></strong></div><div class="ah-cart-credit"><small>'+drop+'물방울 크레딧 합계</small><strong id="ah-cart-credit"></strong></div><div><small>PV 합계</small><strong id="ah-cart-pv"></strong></div><div><small>총 상품 수량</small><strong id="ah-cart-count"></strong></div></div><p class="ah-cart-note" id="ah-cart-missing"></p><p class="ah-cart-note">등록된 정상 회원 크레딧 기준입니다. 할인 크레딧·배송비·재고·가입 조건은 별도 확인이 필요합니다. 이 홈페이지에서는 주문 접수 및 자동 결제가 이루어지지 않습니다.</p><div class="ah-cart-actions"><button type="button" class="btn subtle" id="ah-cart-clear">전체 비우기</button><button type="button" class="btn" id="ah-cart-copy">상품 목록 복사</button></div><p class="ah-cart-note" id="ah-cart-message" role="status"></p><section class="ah-cart-transfer" aria-labelledby="ah-cart-transfer-title"><h3 id="ah-cart-transfer-title">계좌이체 안내</h3><div class="ah-cart-transfer-row"><div class="ah-cart-transfer-info"><small>'+esc(transferAccount.bank)+'</small><strong class="ah-cart-transfer-number">'+esc(transferAccount.number)+'</strong><small>예금주: '+esc(transferAccount.holder)+'</small></div><button type="button" class="btn outline" id="ah-cart-copy-account">계좌번호 복사</button></div><p class="ah-cart-note">입금 전 주문 내용, 적용 가격, 배송비 및 최종 입금액을 판매자와 확인해 주세요. 카드 결제는 현재 지원하지 않습니다.</p><p class="ah-cart-note" id="ah-cart-account-message" role="status" aria-live="polite"></p></section></div>';
   document.body.append(dialog);
   function totals(items,lookup){
  const n=v=>v==null||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
@@ -167,6 +176,10 @@
     if(next)next.focus();else get('ah-cart-close').focus();
   });
   get('ah-cart-clear').onclick=()=>{if(cart.size&&window.confirm('장바구니의 상품을 모두 비울까요?')){cart.clear();save();renderCart();}};
+  get('ah-cart-copy-account').onclick=async()=>{
+    try{await navigator.clipboard.writeText(transferAccount.number);get('ah-cart-account-message').textContent='계좌번호를 복사했어요.';}
+    catch(e){window.prompt('계좌번호를 복사하세요.',transferAccount.number);}
+  };
   get('ah-cart-copy').onclick=async()=>{
     const s=stats();
     const lines=['아로마 하루 장바구니',...Array.from(cart,([code,qty])=>{
