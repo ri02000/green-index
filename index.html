@@ -373,7 +373,7 @@ function memberCreditDetail(p){
 }
 
 /* Measure the white margins of reviewed card photos and fit the product within the photo area. */
-const enlargedCardSkus=new Set(["60202047","60230837","60222864","60224967","60227587","60225086","60217099","60232723","60230078","60204537","60233301","60222782","60230929","60230940","60230950","60224280","60228431","60234801","60204565","60232730","60230114","60216080","60204539","60224965","60233634","60233635","60205940","60205942","60204799","60205388","60206176","60229960","60200566","60223323","60215451"]);
+const enlargedCardSkus=new Set(["60202047","60230837","60222864","60224967","60227587","60225086","60217099","60232723","60230078","60204537","60233301","60222782","60230929","60230940","60230950","60224280","60228431","60234801","60204565","60232730","60230114","60216080","60204539","60224965","60233634","60233635","60205940","60205942","60204799","60205388","60206176","60229960","60200566","60223323","60215451","60230351"]);
 const enlargedCardBounds=new WeakMap();
 const enlargedCardObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries){const img=e.target.querySelector('img[data-photo-sku]');if(img&&enlargedCardBounds.has(img))fitEnlargedCardPhoto(img);}}):null;
 function fitEnlargedCardPhoto(img){
