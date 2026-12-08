@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-08",
+  "replaced": [
+    {
+      "code": "38971309",
+      "original": "product-images/38971309.jpg",
+      "path": "product-images/38971309-clean.jpg",
+      "blob": "a9b1ff538754067ff5f09e847ca9f1fb167b5633",
+      "source": "user supplied clean photo"
+    },
+    {
+      "code": "60208000",
+      "original": "product-images/60208000.jpg",
+      "path": "product-images/60208000-clean.jpg",
+      "blob": "5765b033e8f06eac55934c17ca883277576100f3",
+      "source": "Codex original ZIP"
+    },
+    {
+      "code": "60225932",
+      "original": "product-images/60225932.webp",
+      "path": "product-images/60225932-clean.jpg",
+      "blob": "71eecb660b15d9f75117900e3b7bf742cd3e08ee",
+      "source": "Codex original ZIP"
+    },
+    {
+      "code": "60228266",
+      "original": "product-images/60228266.jpg",
+      "path": "product-images/60228266-clean.jpg",
+      "blob": "2736ba436553fec390a5de1a4de83c56eb4d7028",
+      "source": "Codex original ZIP"
+    }
+  ],
+  "note": "Product price, credits, descriptions, previous image files unchanged."
+}
