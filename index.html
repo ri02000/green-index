@@ -168,11 +168,15 @@ header .header-note{margin-left:auto}
 #items .photo>img[data-photo-sku="60204536"],#sharedItems .photo>img[data-photo-sku="60204536"]{width:86%;max-width:none;height:auto;max-height:none;flex-shrink:0}
 #items .photo>img[data-photo-sku="60204535"],#sharedItems .photo>img[data-photo-sku="60204535"]{width:82%;max-width:82%;height:auto;max-height:none;flex-shrink:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-79.3%);transform-origin:center}
 
+/* 10mL fallback uses a bounded stage until real silhouette measurement succeeds. */
+#items .photo>img.oil-photo-10,#sharedItems .photo>img.oil-photo-10{position:absolute;left:50%;top:auto;bottom:14px;transform:translateX(-50%);width:auto;height:168px;max-width:88%;max-height:calc(100% - 28px);object-fit:contain}
+@media(max-width:700px){#items .photo>img.oil-photo-10,#sharedItems .photo>img.oil-photo-10{height:134px}}
 /* Mobile cards: text determines row height, never a tall source image. */
 @media(max-width:540px){
  #items .product,#sharedItems .product{min-height:var(--mobile-card-height,186px);grid-template-rows:auto;align-items:stretch}
  #items .product .photo,#sharedItems .product .photo{height:auto;min-height:0;align-self:stretch;contain:size;overflow:hidden}
  #items .product .photo>img[data-photo-sku],#sharedItems .product .photo>img[data-photo-sku]{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:88%;max-height:156px;object-fit:contain;flex-shrink:0;transform:translate(-50%,-50%)}
+ #items .product .photo>img.oil-photo-10,#sharedItems .product .photo>img.oil-photo-10{height:134px;max-height:calc(100% - 24px);max-width:88%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
  #items .product .photo>img[data-photo-sku="60204535"],#sharedItems .product .photo>img[data-photo-sku="60204535"]{width:82%;max-width:82%;max-height:none;transform:translate(-50%,-79.3%)}
  #items .product .prod-body,#sharedItems .product .prod-body{min-width:0;min-height:0}
  #items .product .prod-actions,#sharedItems .product .prod-actions{margin-top:auto}
@@ -231,9 +235,13 @@ function chipList(p,interactive=true){
 function statusText(p){return p.share_approved===true?'핵심 항목 공식 대조':p.verified_date?'핵심 항목 일부 대조 · 최신 표시 확인 전':p.source_check_date?'검증 전 요약 초안':'원문 대조 전'}
 
 /* Bottle-height normalization for local images with differing white margins. */
+/* 10mL single roll-on bottles, including Kids and special offers. */
+const rollOn10Skus=new Set(["60208746","60208748","60208747","60208745","60208741","60208744","60203995","60215137","60202318","60203993","60225151","60202317","60202320","60215157","60202323","60224989","60203994","60200379","60209484","60202322","60202321","60223648","60228342","60223041","60226378"]);
 function oilSize(p){
  const m=/^(5|10|15)\s?mL$/i.exec(String(p.volume||'').trim());
- if(!m||!['싱글 오일','블렌드 오일','방향용 오일','터치 · 롤온','터치 · 롤온 · 스프레이'].includes(p.category))return '';
+ if(!m)return '';
+ if(m[1]==='10'&&(rollOn10Skus.has(String(p.code))||['터치 · 롤온','터치 · 롤온 · 스프레이'].includes(p.category)||p.category==='키즈'||(p.category==='스페셜 오퍼'&&/터치|롤온/.test(p.name||''))))return '10';
+ if(!['싱글 오일','블렌드 오일','방향용 오일','터치 · 롤온','터치 · 롤온 · 스프레이'].includes(p.category))return '';
  return m[1];
 }
 function oilPhotoClass(p){
@@ -269,6 +277,40 @@ function bottleBounds(pix,w,h){
  if(bw/bh<.09||bw/bh>.72)return null;
  return {top:top/h,bottom:(bottom+1)/h,centerX:(l+r+1)/(2*w),width:bw/w};
 }
+/* A pale cap is part of the bottle, not the white background. For roll-ons,
+   find the continuous narrow silhouette, including light neutral pixels. */
+function rollOnBounds(pix,w,h){
+ const rows=[],left=[],right=[];
+ for(let y=0;y<h;y++){
+  let count=0,l=w,r=-1;
+  for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,R=pix[i],G=pix[i+1],B=pix[i+2],A=pix[i+3];
+   if(A>135&&Math.min(R,G,B)<243){count++;l=Math.min(l,x);r=Math.max(r,x);}
+  }
+  rows.push(count);left.push(l);right.push(r);
+ }
+ const sorted=rows.filter(v=>v>0).sort((a,b)=>a-b);
+ if(!sorted.length)return null;
+ const peak=sorted[Math.floor((sorted.length-1)*.85)];
+ if(peak<3)return null;
+ const threshold=Math.max(2,Math.ceil(peak*.45)),gap=Math.max(2,Math.round(h*.018));
+ let top=-1,bottom=-1,start=-1,last=-1;
+ for(let y=0;y<=h;y++){
+  if(y<h&&rows[y]>=threshold){if(start<0)start=y;last=y;}
+  else if(start>=0&&(y===h||y-last>gap)){
+   if(top<0||last-start>bottom-top){top=start;bottom=last;}
+   start=-1;last=-1;
+  }
+ }
+ if(top<0||bottom-top+1<Math.max(12,h*.12))return null;
+ const ls=[],rs=[];
+ for(let y=top;y<=bottom;y++)if(rows[y]>=threshold){ls.push(left[y]);rs.push(right[y]);}
+ ls.sort((a,b)=>a-b);rs.sort((a,b)=>a-b);
+ const l=ls[Math.floor((ls.length-1)*.1)],r=rs[Math.ceil((rs.length-1)*.9)];
+ const bh=bottom-top+1,bw=r-l+1;
+ if(bw/bh<.07||bw/bh>.56)return null;
+ return {top:top/h,bottom:(bottom+1)/h,centerX:(l+r+1)/(2*w),width:bw/w};
+}
 const oilBoundsCache=new WeakMap();
 function normalizeOilPhoto(img){
  if(!img.naturalWidth||!img.naturalHeight||!img.classList.contains('oil-photo'))return;
@@ -276,27 +318,29 @@ function normalizeOilPhoto(img){
  try{
   let box=oilBoundsCache.get(img);
   if(box===undefined){
-   const c=document.createElement('canvas'),ratio=180/Math.max(img.naturalWidth,img.naturalHeight);
+   const c=document.createElement('canvas'),ratio=(img.classList.contains('oil-photo-10')?360:180)/Math.max(img.naturalWidth,img.naturalHeight);
    c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
    const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return;
-   ctx.drawImage(img,0,0,c.width,c.height);box=bottleBounds(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+   ctx.drawImage(img,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height).data;box=img.classList.contains('oil-photo-10')?rollOnBounds(pixels,c.width,c.height):bottleBounds(pixels,c.width,c.height);
    oilBoundsCache.set(img,box);
   }
-  if(!box)return; /* Unusual packaging: retain original CSS layout. */
+  if(!box){if(img.classList.contains('oil-photo-10'))img.dataset.bottleNormalized='fallback';return;} /* Unusual packaging: safe CSS fallback. */
   const n=img.classList.contains('oil-photo-15')?'15':img.classList.contains('oil-photo-5')?'5':'10';
   const targets=window.innerWidth<=700?{'15':148,'5':118,'10':134}:{'15':188,'5':150,'10':168};
   const aspect=img.naturalWidth/img.naturalHeight,body=box.bottom-box.top;
   const target=Math.min(targets[n],area.clientHeight-24,area.clientWidth*.70*body/(aspect*box.width));
   if(target<50)return;
   const height=target/body,width=height*aspect;
-  if(height>area.clientHeight*4||width>area.clientWidth*4)return;
-  const baseline=window.innerWidth<=540?area.clientHeight/2+74:area.clientHeight-14;
-  Object.assign(img.style,{position:'absolute',height:height+'px',width:width+'px',maxWidth:'none',maxHeight:'none',left:(area.clientWidth/2-width*box.centerX)+'px',top:(baseline-height*box.bottom)+'px',transform:'none',objectFit:'contain'});
+  if(n!=='10'&&(height>area.clientHeight*4||width>area.clientWidth*4))return;
+  const baseline=window.innerWidth<=540?(n==='10'?Math.min(area.clientHeight-12,area.clientHeight/2+74):area.clientHeight/2+74):area.clientHeight-14;
+  Object.assign(img.style,{position:'absolute',height:height+'px',width:width+'px',maxWidth:'none',maxHeight:'none',left:(area.clientWidth/2-width*box.centerX)+'px',top:(baseline-height*box.bottom)+'px',transform:'none',objectFit:'contain',...(n==='10'?{bottom:'auto'}:{})});
   img.dataset.bottleNormalized='true';
  }catch(e){/* Preserve CSS fallback if pixels cannot be measured. */}
 }
+const rollOnStageObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries){const img=e.target.querySelector('img.oil-photo-10');if(!e.target.isConnected){rollOnStageObserver.unobserve(e.target);continue;}if(img&&img.complete&&img.naturalWidth)normalizeOilPhoto(img);}}):null;
 function bindOilPhotos(root){
  root.querySelectorAll('img.oil-photo').forEach(img=>{
+  if(img.classList.contains('oil-photo-10')&&rollOnStageObserver)rollOnStageObserver.observe(img.parentElement);
   if(img.complete&&img.naturalWidth)normalizeOilPhoto(img);
   else img.addEventListener('load',()=>normalizeOilPhoto(img),{once:true});
  });
@@ -306,6 +350,7 @@ window.addEventListener('resize',()=>{
 },{passive:true});
 
 function photoForCard(p){
+ if(oilSize(p)==='10')return p.image_path;
  const local=p.image_kind==='user_supplied_product_photo'&&p.image_path?.startsWith('photos/');
  const bottle=['싱글 오일','블렌드 오일','방향용 오일','터치 · 롤온','터치 · 롤온 · 스프레이'].includes(p.category);
  return local&&bottle?'thumbs/'+p.image_path.slice(7):p.image_path;
@@ -338,7 +383,7 @@ function fitEnlargedCardPhoto(img){
  Object.assign(img.style,{position:'absolute',left:'50%',top:'50%',width:width+'px',height:'auto',maxWidth:'none',maxHeight:'none',flexShrink:'0',transform:'translate('+(-b.cx*100)+'%,'+(-b.cy*100)+'%)',transformOrigin:'center'});
 }
 function prepareEnlargedCardPhoto(img){
- if(!enlargedCardSkus.has(img.dataset.photoSku)||!img.naturalWidth)return;
+ if(img.classList.contains('oil-photo-10')||!enlargedCardSkus.has(img.dataset.photoSku)||!img.naturalWidth)return;
  try{
  const canvas=document.createElement('canvas'),scale=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));
  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
