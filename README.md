@@ -1,5 +1,11 @@
 # Green Index · 독립 제품 검색 웹사이트
 
+## 최신 작업 시작점 (2026-12-08 이후)
+- [HANDOFF.md](HANDOFF.md): 현재 상태, 미완료 항목, 다음 작업.
+- [AGENTS.md](AGENTS.md): 사용자 합의 및 개발 기준.
+- [WORK_LOG.md](WORK_LOG.md): 날짜별 작업·검증 기록.
+- 아래 기존 README 내용은 11월 24일 및 그 이전의 **역사적 기록**이며 현재 제품 수나 사진 정책을 나타내지 않는다. 최신 상태는 HANDOFF와 실제 main을 확인한다.
+
 ## 현재 상태 (2026-11-24)
 - GitHub 저장소: https://github.com/ri02000/green-index
 - 공개 웹사이트 목표 주소: https://ri02000.github.io/green-index/
