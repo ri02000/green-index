@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-08",
+  "scope": "65 previously suspected SKUs, not full 348-product visual audit",
+  "replaced": [
+    {
+      "code": "60216080",
+      "path": "product-images/60216080.jpg",
+      "previous_blob": "24afa75e992bfadc30d15d0f3e060b6f310103db",
+      "new_blob": "046c9f2cedc2b1b307b003a523319797960610d9",
+      "source": "Codex original ZIP",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60217099",
+      "path": "product-images/60217099.jpg",
+      "previous_blob": "7b831feb7f6c79a39a4623b9f98c6d17b8672af6",
+      "new_blob": "7d1724cd99c116d9ac58892e608bc8c7913a9796",
+      "source": "Codex original ZIP",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60224280",
+      "path": "product-images/60224280.jpg",
+      "previous_blob": "c7eb8f12658907272290b46249d7deb233820681",
+      "new_blob": "6a8f3addfd3d942bc70e454147d7bb5aed5dd12d",
+      "source": "Codex original ZIP",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60233302",
+      "path": "product-images/60233302.jpg",
+      "previous_blob": "fb2063d7ce70b6c7eca2f5b65ce1852c8c02040b",
+      "new_blob": "284727a31e8b2d336e5f2d37a78adaa7ba94d7b6",
+      "source": "Codex original ZIP",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60235249",
+      "path": "product-images/60235249.jpg",
+      "previous_blob": "b64ad72f4cf116ee7c8bad6ff5dfc39a440fda44",
+      "new_blob": "20ec15da9a75e32940bbe6aa08e2885ac0ba00ef",
+      "source": "Codex original ZIP",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60215248",
+      "path": "product-images/60215248.jpg",
+      "previous_blob": "7f6a4ee57b8c64d8f2ae678603de9ad09e10a4b8",
+      "new_blob": "dbfe4464317f1a60a665c6abde7f5fed78a01069",
+      "source": "PreReview official-library-preview",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    },
+    {
+      "code": "60215262",
+      "path": "product-images/60215262.jpg",
+      "previous_blob": "861298cc278b3607c51f36ef87c006291b4c1940",
+      "new_blob": "5889503410620dbfd167fac60b3e189e845c0219",
+      "source": "PreReview official-library-preview",
+      "dimensions": [
+        600,
+        900
+      ],
+      "reason": "Remove baked-in credit droplet using clean source photograph"
+    }
+  ],
+  "pending_no_codex_candidate": [
+    "38971309",
+    "60205940",
+    "60206176",
+    "60230351",
+    "60233635"
+  ],
+  "pending_packaging_or_composition_review": [
+    "60228266",
+    "60205388",
+    "60205942",
+    "60208000"
+  ],
+  "note": "Existing UI credit numbers, product data, paths and original byte provenance unchanged. Three other differing images not identified as baked-in overlay from matching archive; require separate inspection."
+}
