@@ -1,4 +1,4 @@
-/* Aromaharu cart v13: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v14: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -274,11 +274,12 @@
   // Order drafting only. Customer details never go to localStorage, GitHub, or an external endpoint.
   const orderStyle=document.createElement('style');
   orderStyle.textContent=`
-    #ah-order{box-sizing:border-box;width:min(590px,calc(100% - 24px));max-height:92vh;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:18px;color:#3F3249;background:white;overflow:auto;overscroll-behavior:contain}
+    #ah-order{position:fixed;inset:0;transform:none;box-sizing:border-box;width:min(590px,calc(100% - 24px));height:fit-content;min-height:0;max-height:92vh;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:18px;color:#3F3249;background:white;overflow:hidden;isolation:isolate;clip-path:inset(0 round 18px)}
+    #ah-order[open]{display:flex;flex-direction:column}
     #ah-order::backdrop{background:rgba(40,26,49,.55)}
-    #ah-order .ah-order-head{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid #E8DFF0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    #ah-order .ah-order-head{position:relative;flex:0 0 auto;z-index:1;background:white;border-bottom:1px solid #E8DFF0;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
     #ah-order h2{margin:0;font-size:19px}
-    #ah-order form{padding:14px 16px;display:grid;gap:12px}
+    #ah-order form{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px 16px;display:grid;align-content:start;gap:12px}
     #ah-order .ah-order-summary{border:1px solid #E8DFF0;border-radius:10px;padding:10px;background:#FAF7FC;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
     #ah-order label{display:grid;gap:4px;font-size:14px;font-weight:650}
     #ah-order input:not([type=checkbox]),#ah-order textarea{box-sizing:border-box;width:100%;border:1px solid #BBA6C8;border-radius:8px;padding:10px;font-size:16px;color:#3F3249;background:white;min-height:44px}
@@ -292,8 +293,8 @@
     #ah-order .ah-order-consent{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:13px;line-height:1.55}
     #ah-order .ah-order-consent input{margin-top:4px;width:18px;height:18px;flex:none}
     #ah-order p{margin:0;font-size:13px;line-height:1.55}
-    #ah-order .ah-order-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    #ah-order .ah-order-buttons button{min-height:44px;font-size:14px;white-space:normal}
+    #ah-order .ah-order-buttons{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+    #ah-order .ah-order-buttons button{min-height:48px;font-size:17px;font-weight:700;white-space:normal;background:#78548E;color:#fff;border-radius:10px}
     #ah-order .ah-order-warning{background:#F8F0DC;border-radius:8px;padding:10px}
     #ah-order .ah-order-pay{border:1px solid #CFB6DB;border-radius:10px;background:#F5EDF8;padding:12px;display:grid;gap:8px}
     #ah-order .ah-order-pay-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
@@ -340,7 +341,8 @@
       <label>배송 요청사항 (선택)<textarea id="ah-order-note" maxlength="200"></textarea></label>
       <p>입력한 주문 정보는 이 화면에서 주문서를 작성하기 위해 사용되며 이 홈페이지의 서버나 브라우저 저장소에 저장되지 않습니다. 주소 검색을 사용하면 카카오 우편번호 서비스에 검색어가 전달되며, 검색 없이 직접 입력할 수도 있습니다. 판매자에게 직접 전달한 정보는 주문·배송 처리를 위해 이용될 수 있습니다. 공개 게시판이나 단체 대화방에는 공유하지 마세요.</p>
       <label class="ah-order-consent"><input id="ah-order-consent" type="checkbox" required><span>주문서에 포함된 연락처와 배송정보를 판매자에게 비공개로 전달하는 것에 동의합니다.</span></label>
-      <div class="ah-order-buttons"><button type="submit" class="btn" id="ah-order-copy">주문서 복사</button><button type="button" class="btn outline" id="ah-order-share">주문서 공유</button></div>
+      <p>주문하기를 누르면 주문서 전달 화면이 열립니다. 판매자에게 직접 전송해야 주문 요청이 전달됩니다.</p>
+      <div class="ah-order-buttons"><button type="submit" class="btn" id="ah-order-submit">주문하기</button></div>
       <p id="ah-order-status" role="status" aria-live="polite"></p>
       <label id="ah-order-fallback" hidden>자동 복사가 안 되면 아래 주문서를 직접 복사하세요.<textarea id="ah-order-text" readonly></textarea></label>
     </form>`;
@@ -421,7 +423,7 @@
     get('ah-order-bank-status').textContent='';
     get('ah-order-status').textContent='';
     get('ah-order-text').value='';get('ah-order-fallback').hidden=true;
-    dialog.close();order.showModal();
+    dialog.close();order.showModal();get('ah-order-form').scrollTop=0;
   }
   function orderText(){
     const val=id=>get('ah-order-'+id).value.trim();
@@ -466,8 +468,8 @@
     catch(e){window.prompt('계좌번호를 복사하세요.',transferAccount.number);}
   };
   get('ah-order-back').onclick=()=>order.close();
-  get('ah-order-form').addEventListener('submit',e=>{e.preventDefault();copyOrder();});
-  get('ah-order-share').onclick=async()=>{
+  get('ah-order-form').addEventListener('submit',async e=>{
+    e.preventDefault();
     if(!validOrder())return;
     if(typeof navigator.share!=='function'){await copyOrder();return;}
     try{
@@ -476,7 +478,7 @@
     }catch(e){
       if(e.name!=='AbortError')await copyOrder();
     }
-  };
+  });
   order.addEventListener('close',()=>{
     closeAddressSearch();get('ah-address-status').textContent='';
     get('ah-order-form').reset();get('ah-order-text').value='';get('ah-order-fallback').hidden=true;
