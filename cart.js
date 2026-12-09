@@ -1,4 +1,4 @@
-/* Aromaharu cart v12: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v13: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -38,6 +38,7 @@
   #ah-cart .ah-cart-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;background:#F8F4FA;border-radius:7px;padding:6px 8px;flex-wrap:wrap}
   #ah-cart .ah-cart-summary small{min-width:0;font-size:15px;font-weight:600;color:#493454;line-height:1.25}
   #ah-cart .ah-cart-summary strong{flex:0 1 auto;margin-left:auto;font-size:18px;line-height:1.25;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #ah-cart .ah-cart-summary .ah-label-mobile{display:none}
   #ah-cart .ah-cart-summary .ah-cart-credit{color:#68477F;background:#F0E6F5}
   #ah-cart .ah-credit-icon{width:13px;height:17px;fill:#9D74B1;vertical-align:-3px;margin-right:4px}
   #ah-cart .ah-cart-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EEE7F2}
@@ -81,29 +82,27 @@
     .ah-cart-open{font-size:13px}
     .ah-cart-add{font-size:12px;padding:8px}
   }
-  /* Mobile totals: natural height, consistent alignment, one scrolling product list. */
+  /* Compact mobile summary: match the desktop single-line label/value rhythm. */
   @media(max-width:540px){
-    #ah-cart .ah-cart-foot{display:flex;flex-direction:column;gap:6px;padding:9px 10px 11px}
-    #ah-cart .ah-cart-summary{gap:5px 6px;grid-auto-rows:auto}
-    #ah-cart .ah-cart-summary>div{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:2px;align-content:center;padding:5px 8px}
-    #ah-cart .ah-cart-summary small{font-size:14px;font-weight:600;line-height:1.2;justify-self:start}
-    #ah-cart .ah-cart-summary strong{font-size:20px;font-weight:750;line-height:1.15;justify-self:end;margin-left:0}
-    #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:22px;line-height:1.05}
+    #ah-cart .ah-cart-foot{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
+    #ah-cart .ah-cart-summary{gap:4px 5px;grid-auto-rows:auto}
+    #ah-cart .ah-cart-summary>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:3px;min-height:32px;padding:4px 6px}
+    #ah-cart .ah-cart-summary small{font-size:13px;font-weight:600;line-height:1.2}
+    #ah-cart .ah-cart-summary strong{font-size:17px;font-weight:750;line-height:1.2;justify-self:end;margin-left:0;max-width:100%;overflow-wrap:anywhere}
+    #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:19px}
+    #ah-cart .ah-cart-summary .ah-label-desktop{display:none}
+    #ah-cart .ah-cart-summary .ah-label-mobile{display:inline}
+    #ah-cart .ah-cart-summary .ah-credit-icon{width:11px;height:14px;margin-right:2px}
     #ah-cart .ah-cart-actions{gap:6px;margin-top:0}
     #ah-cart .ah-cart-actions .btn{min-height:42px;font-size:15px}
-    #ah-cart #ah-cart-order{min-height:48px;font-size:17px}
-    #ah-cart .ah-cart-note{margin:0;font-size:13px;line-height:1.3}
+    #ah-cart #ah-cart-order{min-height:46px;font-size:16px}
+    #ah-cart .ah-cart-note{margin:0;font-size:12px;line-height:1.3}
   }
   @media(max-width:540px) and (max-height:600px){
     #ah-cart .ah-cart-foot{gap:4px;padding:6px 8px 8px}
-    #ah-cart .ah-cart-summary{gap:3px 5px}
-    #ah-cart .ah-cart-summary>div{padding:3px 6px;gap:1px}
-    #ah-cart .ah-cart-summary small{font-size:13px}
-    #ah-cart .ah-cart-summary strong{font-size:18px}
-    #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:19px}
-    #ah-cart .ah-cart-note{font-size:12px}
+    #ah-cart .ah-cart-summary>div{min-height:29px;padding:3px 5px}
     #ah-cart .ah-cart-actions .btn{min-height:38px}
-    #ah-cart #ah-cart-order{min-height:43px}
+    #ah-cart #ah-cart-order{min-height:42px}
   }
   @media(max-width:380px){
     #ah-cart .ah-cart-values{grid-template-columns:minmax(0,1fr)}
@@ -132,12 +131,12 @@
     <div class="ah-cart-body" tabindex="0" role="region" aria-label="담은 상품"><div id="ah-cart-list"></div></div>
     <div class="ah-cart-foot" role="region" aria-label="장바구니 합계와 주문">
       <div class="ah-cart-summary" aria-live="polite">
-        <div><small>소비자가 합계</small><strong id="ah-cart-retail"></strong></div>
-        <div><small>회원가 합계</small><strong id="ah-cart-member"></strong></div>
+        <div><small><span class="ah-label-desktop">소비자가 합계</span><span class="ah-label-mobile">소비자가</span></small><strong id="ah-cart-retail"></strong></div>
+        <div><small><span class="ah-label-desktop">회원가 합계</span><span class="ah-label-mobile">회원가</span></small><strong id="ah-cart-member"></strong></div>
         <div><small>절약액</small><strong id="ah-cart-saving"></strong></div>
-        <div class="ah-cart-credit"><small>${drop}물방울 크레딧</small><strong id="ah-cart-credit"></strong></div>
+        <div class="ah-cart-credit"><small>${drop}<span class="ah-label-desktop">물방울 크레딧</span><span class="ah-label-mobile">물방울</span></small><strong id="ah-cart-credit"></strong></div>
         <div><small>PV</small><strong id="ah-cart-pv"></strong></div>
-        <div><small>총 상품 수량</small><strong id="ah-cart-count"></strong></div>
+        <div><small><span class="ah-label-desktop">총 상품 수량</span><span class="ah-label-mobile">총 수량</span></small><strong id="ah-cart-count"></strong></div>
       </div>
       <p class="ah-cart-note">회원가 기준 주문 · 재고 확인 후 입금 <span id="ah-cart-missing"></span></p>
       <div class="ah-cart-actions">
