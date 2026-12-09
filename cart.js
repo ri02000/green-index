@@ -1,4 +1,4 @@
-/* Aromaharu cart v11: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v12: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -81,29 +81,24 @@
     .ah-cart-open{font-size:13px}
     .ah-cart-add{font-size:12px;padding:8px}
   }
-  /* Larger, fixed mobile totals panel. Keep the original two-column layout. */
+  /* Mobile totals: natural height, consistent alignment, one scrolling product list. */
   @media(max-width:540px){
-    #ah-cart .ah-cart-foot{display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px}
-    #ah-cart .ah-cart-summary{gap:6px;grid-auto-rows:minmax(42px,auto)}
-    #ah-cart .ah-cart-summary>div{padding:6px 7px;gap:2px 4px;align-content:center}
-    #ah-cart .ah-cart-summary small{font-size:14px;font-weight:600}
-    #ah-cart .ah-cart-summary strong{font-size:20px;font-weight:750;line-height:1.2}
-    #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:22px}
-    #ah-cart .ah-cart-actions{gap:7px;margin-top:0}
-    #ah-cart .ah-cart-actions .btn{min-height:44px;font-size:15px}
-    #ah-cart #ah-cart-order{min-height:50px;font-size:17px}
-    #ah-cart .ah-cart-note{margin:0;font-size:14px}
-  }
-  @media(max-width:540px) and (min-height:601px){
-    #ah-cart .ah-cart-foot{min-height:59%}
-    #ah-cart .ah-cart-summary{flex:1 0 auto;grid-auto-rows:minmax(48px,1fr)}
-    #ah-cart .ah-cart-actions .btn{min-height:46px}
-    #ah-cart #ah-cart-order{min-height:52px}
+    #ah-cart .ah-cart-foot{display:flex;flex-direction:column;gap:6px;padding:9px 10px 11px}
+    #ah-cart .ah-cart-summary{gap:5px 6px;grid-auto-rows:auto}
+    #ah-cart .ah-cart-summary>div{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:2px;align-content:center;padding:5px 8px}
+    #ah-cart .ah-cart-summary small{font-size:14px;font-weight:600;line-height:1.2;justify-self:start}
+    #ah-cart .ah-cart-summary strong{font-size:20px;font-weight:750;line-height:1.15;justify-self:end;margin-left:0}
+    #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:22px;line-height:1.05}
+    #ah-cart .ah-cart-actions{gap:6px;margin-top:0}
+    #ah-cart .ah-cart-actions .btn{min-height:42px;font-size:15px}
+    #ah-cart #ah-cart-order{min-height:48px;font-size:17px}
+    #ah-cart .ah-cart-note{margin:0;font-size:13px;line-height:1.3}
   }
   @media(max-width:540px) and (max-height:600px){
     #ah-cart .ah-cart-foot{gap:4px;padding:6px 8px 8px}
-    #ah-cart .ah-cart-summary{grid-auto-rows:minmax(32px,auto);gap:3px 5px}
-    #ah-cart .ah-cart-summary>div{padding:3px 5px}
+    #ah-cart .ah-cart-summary{gap:3px 5px}
+    #ah-cart .ah-cart-summary>div{padding:3px 6px;gap:1px}
+    #ah-cart .ah-cart-summary small{font-size:13px}
     #ah-cart .ah-cart-summary strong{font-size:18px}
     #ah-cart .ah-cart-summary .ah-cart-credit strong{font-size:19px}
     #ah-cart .ah-cart-note{font-size:12px}
@@ -111,8 +106,6 @@
     #ah-cart #ah-cart-order{min-height:43px}
   }
   @media(max-width:380px){
-    #ah-cart .ah-cart-summary>div{display:grid;gap:2px}
-    #ah-cart .ah-cart-summary strong{justify-self:end}
     #ah-cart .ah-cart-values{grid-template-columns:minmax(0,1fr)}
   }
   @media(max-height:480px) and (min-width:541px){
