@@ -1,8 +1,10 @@
-/* Aromaharu cart v15: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v16: owner-only web-app integration test; public order flow remains unchanged. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
   const get = id => document.getElementById(id);
+  const orderTestMode = new URLSearchParams(location.search).get('order-test') === '1';
+  const orderEndpoint = 'https://script.google.com/macros/s/AKfycbyjejQincX9gYqiOaEoGvn8MOvKr3uoKJOWrCq0xdMbkml2iJgp7uBbfbvS45-aM0vQpw/exec';
   const transferAccount = Object.freeze({bank:'국민은행',number:'49100-01-377483',holder:'김경숙'});
   const number = v => v == null || String(v).trim() === '' || !Number.isFinite(Number(v)) || Number(v)<0 ? null : Number(v);
   const money = n => n.toLocaleString('ko-KR') + '원';
@@ -349,7 +351,13 @@
       <label id="ah-order-fallback" hidden>자동 복사가 안 되면 아래 주문서를 직접 복사하세요.<textarea id="ah-order-text" readonly></textarea></label>
     </form>`;
   document.body.append(order);
-  let orderItems=[],orderStats=null;
+  if(orderTestMode){
+    order.querySelector('h2').textContent='관리자 모의 주문';
+    order.querySelector('.ah-order-warning').textContent='테스트 전용입니다. 실제 개인정보나 입금은 사용하지 마세요. 아로마하루 구글 계정으로만 접수할 수 있습니다.';
+    get('ah-order-submit').textContent='모의 주문 전송';
+    get('ah-order-submit').parentElement.previousElementSibling.textContent='모의 주문 정보가 구글 주문관리 문서와 관리자 이메일로 전달됩니다. 새 탭에서 결과를 확인하세요.';
+  }
+  let orderItems=[],orderStats=null, orderRequestId=null;
   let postcodeLoader=null,addressGeneration=0;
   function loadPostcode(){
     if(typeof window.kakao?.Postcode==='function')return Promise.resolve(window.kakao.Postcode);
@@ -415,7 +423,7 @@
   function startOrder(){
     const s=stats(),amounts=orderAmounts(s);
     if(!amounts){get('ah-cart-message').textContent='상품 가격이 확인되지 않아 주문금액을 계산할 수 없습니다.';return;}
-    orderItems=[...cart];orderStats=s;
+    orderItems=[...cart];orderStats=s;orderRequestId=crypto.randomUUID();
     closeAddressSearch();get('ah-address-status').textContent='';
     get('ah-order-form').reset();
     get('ah-order-summary').textContent=orderSummary();
@@ -473,6 +481,15 @@
   get('ah-order-form').addEventListener('submit',async e=>{
     e.preventDefault();
     if(!validOrder())return;
+    if(orderTestMode){
+      const val=id=>get('ah-order-'+id).value.trim();
+      const amounts=orderAmounts(orderStats);
+      const data={requestId:orderRequestId,name:'[모의 주문] '+val('name'),phone:val('phone'),email:'',address:[val('postcode'),val('address'),val('detail')].filter(Boolean).join(' '),items:orderProductLines().join('\n'),quantity:orderStats.count,total:amounts.total,credit:totalText(orderStats,'credit'),note:'모의 주문입니다. 발송 금지. 받는 분: '+val('recipient')+' / 입금 예정자: '+val('payer')+' / '+val('note'),consent:get('ah-order-consent').checked,products:orderItems.map(([code,qty])=>({code:String(code),qty}))};
+      const post=document.createElement('form');post.method='POST';post.action=orderEndpoint;post.target='_blank';post.setAttribute('rel','noopener');
+      const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(data);post.append(input);document.body.append(post);
+      try{post.submit();get('ah-order-status').textContent='테스트 주문을 전송했습니다. 새 탭의 실제 접수 결과를 확인하세요.';}finally{post.remove();}
+      return;
+    }
     if(typeof navigator.share!=='function'){await copyOrder();return;}
     try{
       await navigator.share({text:orderText()});
