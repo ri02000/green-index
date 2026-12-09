@@ -1,4 +1,4 @@
-/* Aromaharu cart v7: private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v8: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -109,7 +109,7 @@
         <div><small>PV</small><strong id="ah-cart-pv"></strong></div>
         <div><small>총 상품 수량</small><strong id="ah-cart-count"></strong></div>
       </div>
-      <p class="ah-cart-note">정상 크레딧 · 무통장 주문서 작성 가능<br>최종 판매가·배송비·재고는 판매자 확인 <span id="ah-cart-missing"></span></p>
+      <p class="ah-cart-note">정상 크레딧 · 무통장 주문서 작성 가능<br>회원가 기준 주문금액 · 재고는 판매자 확인 <span id="ah-cart-missing"></span></p>
       <div class="ah-cart-actions">
         <button type="button" class="btn subtle" id="ah-cart-clear">전체 비우기</button>
         <button type="button" class="btn" id="ah-cart-copy">상품 목록 복사</button>
@@ -123,7 +123,7 @@
           </div>
           <details>
             <summary>계좌이체 안내</summary>
-            <p class="ah-cart-note">주문서를 판매자에게 전달하고 재고·판매가·배송비 및 최종 입금액을 확인한 후 안내에 따라 입금해 주세요. 카드 결제는 지원하지 않습니다.</p>
+            <p class="ah-cart-note">주문서에서 상품금액, 배송비 및 송금액을 확인하고 판매자에게 주문서를 전달해 주세요. 판매자가 주문을 확인한 후 입금해 주세요. 카드 결제는 지원하지 않습니다.</p>
           </details>
           <small class="ah-cart-transfer-holder">예금주: ${esc(transferAccount.holder)}</small>
         </div>
@@ -194,7 +194,8 @@
     }
     get('ah-cart-count').textContent=s.count+'개';
     get('ah-cart-missing').textContent=['retail','member','saving','credit','pv'].some(k=>s[k+'Missing'])?'* 미확인 제외':'';
-    get('ah-cart-clear').disabled=!s.count;get('ah-cart-copy').disabled=!s.count;get('ah-cart-order').disabled=!s.count;
+    get('ah-cart-clear').disabled=!s.count;get('ah-cart-copy').disabled=!s.count;get('ah-cart-order').disabled=!s.count||!!s.memberMissing;
+    get('ah-cart-order').title=s.memberMissing?'회원가가 확인되지 않은 상품은 주문할 수 없습니다.':'';
     if(!storageOK)get('ah-cart-message').textContent='브라우저 저장 기능을 사용할 수 없어 새로고침하면 목록이 사라질 수 있습니다.';
     syncButtons();
   }
@@ -277,6 +278,12 @@
     #ah-order .ah-order-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     #ah-order .ah-order-buttons button{min-height:44px;font-size:14px;white-space:normal}
     #ah-order .ah-order-warning{background:#F8F0DC;border-radius:8px;padding:10px}
+    #ah-order .ah-order-pay{border:1px solid #CFB6DB;border-radius:10px;background:#F5EDF8;padding:12px;display:grid;gap:8px}
+    #ah-order .ah-order-pay-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+    #ah-order .ah-order-total{border-top:1px solid #DCCBE5;padding-top:8px;font-weight:700}
+    #ah-order .ah-order-total strong{font-size:23px;color:#68477F;font-variant-numeric:tabular-nums}
+    #ah-order .ah-order-account{overflow-wrap:anywhere;font-size:14px}
+    #ah-order #ah-order-copy-bank{min-height:42px}
     #ah-order #ah-order-text{font-size:14px;min-height:150px}
     #ah-order [hidden]{display:none!important}
     @media(max-width:540px){#ah-order{width:calc(100% - 20px);max-height:94dvh}#ah-order form{padding:12px}#ah-order .ah-order-head{padding:10px 12px}}
@@ -288,7 +295,16 @@
     <div class="ah-order-head"><h2 id="ah-order-title">무통장 입금 주문 요청</h2><button type="button" class="btn subtle" id="ah-order-back">장바구니로</button></div>
     <form id="ah-order-form">
       <div class="ah-order-summary" id="ah-order-summary"></div>
-      <p class="ah-order-warning">아직 주문이 접수되거나 결제된 것이 아닙니다. 최종 판매가·배송비·재고 및 주문 조건을 판매자에게 확인한 뒤 입금해 주세요.</p>
+      <div class="ah-order-pay" aria-label="입금 금액 안내">
+        <div class="ah-order-pay-row"><span>상품금액 (회원가 기준)</span><strong id="ah-order-subtotal"></strong></div>
+        <div class="ah-order-pay-row"><span>배송비</span><strong id="ah-order-shipping"></strong></div>
+        <div class="ah-order-pay-row ah-order-total"><span>총 송금하실 금액</span><strong id="ah-order-total"></strong></div>
+        <p>상품금액 50,000원 이하 배송비 4,500원 · 50,000원 초과 무료배송</p>
+        <div class="ah-order-account"><b>${esc(transferAccount.bank)} ${esc(transferAccount.number)}</b><br>예금주: ${esc(transferAccount.holder)}</div>
+        <button type="button" class="btn outline" id="ah-order-copy-bank">계좌번호 복사</button>
+        <p id="ah-order-bank-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="ah-order-warning">주문서를 판매자에게 직접 전달해야 합니다. 판매자가 재고와 주문 조건을 확인한 뒤 입금해 주세요. 자동 입금 확인이나 주문 자동 접수는 제공하지 않습니다.</p>
       <label>주문자 이름<input id="ah-order-name" autocomplete="name" maxlength="50" required></label>
       <label>연락처<input id="ah-order-phone" type="tel" autocomplete="tel" maxlength="30" required></label>
       <label>받는 분 이름 (주문자와 다르면 입력)<input id="ah-order-recipient" maxlength="50"></label>
@@ -306,36 +322,45 @@
   function orderProductLines(){
     return orderItems.map(([code,qty])=>{
       const p=byCode.get(code);
-      return p.name+' (#'+code+') × '+qty+'개';
+      return p.name+' (#'+code+') × '+qty+'개 | '+money(number(p.member_price_krw))+' × '+qty+' = '+money(number(p.member_price_krw)*qty);
     });
   }
+  function orderAmounts(s){
+    if(!s.count||s.memberMissing||!Number.isSafeInteger(s.member)||s.member<0) return null;
+    const shipping=s.member<=50000?4500:0;
+    return {subtotal:s.member,shipping,total:s.member+shipping};
+  }
   function orderSummary(){
-    const s=orderStats;
-    return [...orderProductLines(),'총 상품 수량: '+s.count+'개',
-      '참고 회원가 합계: '+totalText(s,'member',money),
-      '최종 판매가 및 배송비: 판매자 확인 후 안내',
-      s.memberMissing?'가격 미확인 상품 포함':s.member<50000?'참고 회원가 합계 5만 원 미만: 배송비 및 최소 주문 조건 확인 필요':''].filter(Boolean).join('\n');
+    return [...orderProductLines(),'총 상품 수량: '+orderStats.count+'개'].join('\n');
   }
   function startOrder(){
-    if(!cart.size)return;
-    orderItems=[...cart];orderStats=stats();
+    const s=stats(),amounts=orderAmounts(s);
+    if(!amounts){get('ah-cart-message').textContent='상품 가격이 확인되지 않아 주문금액을 계산할 수 없습니다.';return;}
+    orderItems=[...cart];orderStats=s;
     get('ah-order-form').reset();
     get('ah-order-summary').textContent=orderSummary();
+    get('ah-order-subtotal').textContent=money(amounts.subtotal);
+    get('ah-order-shipping').textContent=amounts.shipping?money(amounts.shipping):'무료';
+    get('ah-order-total').textContent=money(amounts.total);
+    get('ah-order-bank-status').textContent='';
     get('ah-order-status').textContent='';
     get('ah-order-text').value='';get('ah-order-fallback').hidden=true;
     dialog.close();order.showModal();
   }
   function orderText(){
     const val=id=>get('ah-order-'+id).value.trim();
-    const name=val('name');
+    const name=val('name'),amounts=orderAmounts(orderStats);
     return ['[아로마 하루 무통장 입금 주문 요청]',
       ...orderProductLines(),'총 상품 수량: '+orderStats.count+'개',
       '주문자: '+name,'연락처: '+val('phone'),
       '받는 분: '+(val('recipient')||name),'배송지: '+val('address'),
       '입금 예정자: '+(val('payer')||name),
       '배송 요청사항: '+(val('note')||'없음'),
+      '상품금액 (회원가 기준): '+money(amounts.subtotal),
+      '배송비: '+money(amounts.shipping),
+      '총 송금액: '+money(amounts.total),
       '결제 방식: 계좌이체 (입금 전 판매자 확인)',
-      '최종 판매가·배송비·재고 확인 및 입금 안내 부탁드립니다.',
+      '재고 및 주문 조건 확인 부탁드립니다.',
       '이 주문서는 입금 완료 또는 주문 확정 내역이 아닙니다.'].join('\n');
   }
   function validOrder(){
@@ -360,6 +385,10 @@
     }
   }
   get('ah-cart-order').onclick=startOrder;
+  get('ah-order-copy-bank').onclick=async()=>{
+    try{await navigator.clipboard.writeText(transferAccount.number);get('ah-order-bank-status').textContent='계좌번호를 복사했어요.';}
+    catch(e){window.prompt('계좌번호를 복사하세요.',transferAccount.number);}
+  };
   get('ah-order-back').onclick=()=>order.close();
   get('ah-order-form').addEventListener('submit',e=>{e.preventDefault();copyOrder();});
   get('ah-order-share').onclick=async()=>{
