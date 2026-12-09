@@ -1,4 +1,4 @@
-/* Aromaharu cart v9: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v10: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -33,58 +33,66 @@
   #ah-cart .ah-cart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding:8px 16px;border-bottom:1px solid #E8DFF0}
   #ah-cart h2{font-size:19px;line-height:1.25;margin:0}
   #ah-cart .ah-cart-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px}
-  #ah-cart .ah-cart-foot{flex:0 0 auto;min-height:0;max-height:42dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:7px 16px 9px;border-top:1px solid #E8DFF0}
-  #ah-cart .ah-cart-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
-  #ah-cart .ah-cart-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;background:#F8F4FA;border-radius:6px;padding:3px 7px}
-  #ah-cart .ah-cart-summary small{min-width:0}
-  #ah-cart .ah-cart-summary strong{flex:0 1 auto;font-size:13px;line-height:1.3;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #ah-cart .ah-cart-foot{flex:0 0 auto;box-sizing:border-box;overflow:visible;padding:10px 16px 12px;border-top:1px solid #E8DFF0;background:white}
+  #ah-cart .ah-cart-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+  #ah-cart .ah-cart-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;background:#F8F4FA;border-radius:7px;padding:6px 8px;flex-wrap:wrap}
+  #ah-cart .ah-cart-summary small{min-width:0;font-size:15px;font-weight:600;color:#493454;line-height:1.25}
+  #ah-cart .ah-cart-summary strong{flex:0 1 auto;margin-left:auto;font-size:18px;line-height:1.25;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   #ah-cart .ah-cart-summary .ah-cart-credit{color:#68477F;background:#F0E6F5}
-  #ah-cart .ah-credit-icon{width:10px;height:13px;fill:#9D74B1;vertical-align:-2px;margin-right:3px}
+  #ah-cart .ah-credit-icon{width:13px;height:17px;fill:#9D74B1;vertical-align:-3px;margin-right:4px}
   #ah-cart .ah-cart-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EEE7F2}
   #ah-cart .ah-cart-row:last-child{border-bottom:0}
   #ah-cart .ah-cart-info{min-width:0;flex:1}
-  #ah-cart .ah-cart-photo{width:70px;height:86px;flex:0 0 70px;display:flex;align-items:center;justify-content:center;background:white;border:1px solid #EEE7F2;border-radius:9px;overflow:hidden}
+  #ah-cart .ah-cart-photo{width:64px;height:78px;flex:0 0 64px;display:flex;align-items:center;justify-content:center;background:white;border:1px solid #EEE7F2;border-radius:9px;overflow:hidden}
   #ah-cart .ah-cart-photo img{width:100%;height:100%;object-fit:contain}
   #ah-cart .ah-cart-photo [hidden]{display:none}
   #ah-cart .ah-cart-photo span{font-size:10px;color:#796D81;text-align:center;padding:4px}
-  #ah-cart .ah-cart-name{font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-  #ah-cart small{font-size:11px;color:#6C6274;line-height:1.25}
+  #ah-cart .ah-cart-name{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  #ah-cart small{font-size:14px;color:#574B60;line-height:1.3}
   #ah-cart .ah-cart-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px;margin-top:4px}
-  #ah-cart .ah-cart-line{overflow-wrap:anywhere}
-  #ah-cart .ah-cart-credit-line{font-weight:700;color:#68477F}
+  #ah-cart .ah-cart-line{font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #ah-cart .ah-cart-line b{font-weight:700;color:#3F3249}
+  #ah-cart .ah-cart-credit-line,#ah-cart .ah-cart-credit-line b{font-size:16px;font-weight:700;color:#68477F}
   #ah-cart .ah-cart-controls{display:flex;align-items:center;gap:4px;margin-top:5px}
-  #ah-cart .ah-cart-controls span{min-width:1.5em;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+  #ah-cart .ah-cart-controls span{min-width:1.5em;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
   #ah-cart button{cursor:pointer}
   #ah-cart button:disabled{opacity:.5;cursor:default}
-  #ah-cart .btn{box-sizing:border-box;min-height:32px;padding:4px 8px;font-size:12px;line-height:1.15}
-  #ah-cart .ah-cart-controls .btn{min-width:34px}
+  #ah-cart .btn{box-sizing:border-box;min-height:38px;padding:5px 9px;font-size:14px;line-height:1.2}
+  #ah-cart .ah-cart-controls .btn{min-width:38px}
   #ah-cart .ah-cart-controls [data-ah-action="remove"]{margin-left:auto}
-  #ah-cart .ah-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
-  #ah-cart .ah-cart-note{font-size:11px;color:#6C6274;margin:4px 0 0;line-height:1.25}
+  #ah-cart .ah-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+  #ah-cart .ah-cart-note{font-size:13px;color:#574B60;margin:5px 0 0;line-height:1.35}
+  #ah-cart #ah-cart-order{grid-column:1/-1;background:#78548E;color:white;min-height:46px;font-size:16px;font-weight:700}
   #ah-cart .ah-cart-note:empty{display:none}
-  #ah-cart .ah-cart-transfer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;margin-top:5px;padding:4px 7px;border:1px solid #E4D9EB;border-radius:8px;background:#FAF7FC;min-width:0}
-  #ah-cart .ah-cart-transfer-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 5px;min-width:0}
-  #ah-cart .ah-cart-transfer details{grid-row:2;min-width:0}
-  #ah-cart .ah-cart-transfer details[open]{grid-column:1/-1}
-  #ah-cart .ah-cart-transfer-holder{grid-row:2;grid-column:2;white-space:nowrap}
-  #ah-cart .ah-cart-transfer details[open]+.ah-cart-transfer-holder{grid-row:3;grid-column:1}
-  #ah-cart .ah-cart-transfer summary{font-size:11px;line-height:1.25;color:#493454;font-weight:700;cursor:pointer}
-  #ah-cart .ah-cart-transfer-info{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 5px;font-size:11px;line-height:1.2}
-  #ah-cart .ah-cart-transfer-number{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text}
-  #ah-cart #ah-cart-account-message{grid-column:1/-1}
   #ah-cart-live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   @media(max-width:540px){
     #ah-cart{top:auto;right:0;bottom:max(12px,env(safe-area-inset-bottom,0px));left:0;width:calc(100% - 20px);max-width:none;height:calc(90vh - 12px);height:min(92dvh,calc(100dvh - 24px - env(safe-area-inset-bottom,0px)));max-height:none;border-radius:20px;margin:0 auto}
     #ah-cart .ah-cart-head{height:44px;box-sizing:border-box;padding:4px 10px}
     #ah-cart .ah-cart-body{padding:0 10px}
-    #ah-cart .ah-cart-foot{padding:3px 8px 4px;max-height:max(94px,calc(35% - 44px))}
-    #ah-cart .ah-cart-photo{width:59px;height:76px;flex-basis:59px}
-    #ah-cart .ah-cart-summary strong{font-size:12px}
-    #ah-cart .ah-cart-summary>div{padding:1px 4px}
-    #ah-cart .ah-cart-actions,#ah-cart .ah-cart-transfer{margin-top:3px}
-    #ah-cart .ah-cart-note{margin-top:3px}
+    #ah-cart .ah-cart-foot{padding:8px 10px 10px}
+    #ah-cart .ah-cart-photo{width:54px;height:70px;flex-basis:54px}
+    #ah-cart .ah-cart-summary small{font-size:13px}
+    #ah-cart .ah-cart-summary strong{font-size:16px}
+    #ah-cart .ah-cart-summary>div{padding:5px 6px;gap:2px 4px}
+    #ah-cart .ah-cart-actions{margin-top:7px}
+    #ah-cart .ah-cart-note{margin-top:4px}
+    #ah-cart .ah-cart-line{font-size:15px}
+    #ah-cart .ah-cart-controls .btn{min-height:42px;min-width:42px}
     .ah-cart-open{font-size:13px}
     .ah-cart-add{font-size:12px;padding:8px}
+  }
+  @media(max-width:380px){
+    #ah-cart .ah-cart-summary>div{display:grid;gap:2px}
+    #ah-cart .ah-cart-summary strong{justify-self:end}
+    #ah-cart .ah-cart-values{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-height:480px) and (min-width:541px){
+    #ah-cart{max-height:96dvh}
+    #ah-cart .ah-cart-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #ah-cart .ah-cart-summary>div{padding:3px 6px;gap:2px 5px}
+    #ah-cart .ah-cart-foot{padding:5px 12px 7px}
+    #ah-cart .ah-cart-actions{grid-template-columns:1fr 1fr 2fr;margin-top:4px}
+    #ah-cart #ah-cart-order{grid-column:auto}
   }
   `;
   document.head.append(css);
@@ -100,7 +108,7 @@
       <button type="button" class="btn subtle" id="ah-cart-close">닫기 ✕</button>
     </div>
     <div class="ah-cart-body" tabindex="0" role="region" aria-label="담은 상품"><div id="ah-cart-list"></div></div>
-    <div class="ah-cart-foot" tabindex="0" role="region" aria-label="합계와 계좌이체 안내">
+    <div class="ah-cart-foot" role="region" aria-label="장바구니 합계와 주문">
       <div class="ah-cart-summary" aria-live="polite">
         <div><small>소비자가 합계</small><strong id="ah-cart-retail"></strong></div>
         <div><small>회원가 합계</small><strong id="ah-cart-member"></strong></div>
@@ -109,27 +117,13 @@
         <div><small>PV</small><strong id="ah-cart-pv"></strong></div>
         <div><small>총 상품 수량</small><strong id="ah-cart-count"></strong></div>
       </div>
-      <p class="ah-cart-note">정상 크레딧 · 무통장 주문서 작성 가능<br>회원가 기준 주문금액 · 재고는 판매자 확인 <span id="ah-cart-missing"></span></p>
+      <p class="ah-cart-note">회원가 기준 주문 · 재고 확인 후 입금 <span id="ah-cart-missing"></span></p>
       <div class="ah-cart-actions">
         <button type="button" class="btn subtle" id="ah-cart-clear">전체 비우기</button>
         <button type="button" class="btn" id="ah-cart-copy">상품 목록 복사</button>
-         <button type="button" class="btn" id="ah-cart-order" style="grid-column:1/-1;background:#78548E;color:white;min-height:40px;font-size:14px;font-weight:700">무통장 입금 주문서 작성</button>
+         <button type="button" class="btn" id="ah-cart-order">무통장 입금 주문서 작성</button>
       </div>
       <p class="ah-cart-note" id="ah-cart-message" role="status"></p>
-      <section class="ah-cart-transfer" aria-label="계좌이체 안내">
-        <div class="ah-cart-transfer-main">
-          <div class="ah-cart-transfer-info">
-            <small>${esc(transferAccount.bank)}</small><strong class="ah-cart-transfer-number">${esc(transferAccount.number)}</strong>
-          </div>
-          <details>
-            <summary>계좌이체 안내</summary>
-            <p class="ah-cart-note">주문서에서 상품금액, 배송비 및 송금액을 확인하고 판매자에게 주문서를 전달해 주세요. 판매자가 주문을 확인한 후 입금해 주세요. 카드 결제는 지원하지 않습니다.</p>
-          </details>
-          <small class="ah-cart-transfer-holder">예금주: ${esc(transferAccount.holder)}</small>
-        </div>
-        <button type="button" class="btn outline" id="ah-cart-copy-account">계좌번호 복사</button>
-        <p class="ah-cart-note" id="ah-cart-account-message" role="status" aria-live="polite"></p>
-      </section>
     </div>`;
   document.body.append(dialog);
   function totals(items,lookup){
@@ -160,7 +154,7 @@
     get('ah-cart-list').innerHTML=[...cart].map(([code,qty])=>{
       const p=byCode.get(code),a=number(p.price_krw),b=number(p.member_price_krw),c=number(p.member_credit),v=number(p.pv);
       const line=(label,value,format=fmt,extra='')=>
-        `<small class="ah-cart-line ${extra}">${label} ${shown(value,format)}${qty>1&&value!==null?` × ${qty} = <b>${format(value*qty)}</b>`:''}</small>`;
+        `<small class="ah-cart-line ${extra}">${label} <b>${shown(value,format)}</b>${qty>1&&value!==null?` × ${qty} = <b>${format(value*qty)}</b>`:''}</small>`;
       const img=p.image_path?'<img src="'+esc(p.image_path)+'" alt="'+esc(p.name)+' 제품 사진" loading="lazy"><span hidden>사진 불러오기 실패</span>':'<span>제품 사진 미확보</span>';
       return `<div class="ah-cart-row">
         <div class="ah-cart-photo">${img}</div>
@@ -245,10 +239,6 @@
     if(next)next.focus();else get('ah-cart-close').focus();
   });
   get('ah-cart-clear').onclick=()=>{if(cart.size&&window.confirm('장바구니의 상품을 모두 비울까요?')){cart.clear();save();renderCart();}};
-  get('ah-cart-copy-account').onclick=async()=>{
-    try{await navigator.clipboard.writeText(transferAccount.number);get('ah-cart-account-message').textContent='계좌번호를 복사했어요.';}
-    catch(e){window.prompt('계좌번호를 복사하세요.',transferAccount.number);}
-  };
   get('ah-cart-copy').onclick=async()=>{
     const s=stats();
     const lines=['아로마 하루 장바구니',...Array.from(cart,([code,qty])=>{
