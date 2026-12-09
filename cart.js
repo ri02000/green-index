@@ -1,4 +1,4 @@
-/* Aromaharu cart v8: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v9: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -272,6 +272,12 @@
     #ah-order label{display:grid;gap:4px;font-size:14px;font-weight:650}
     #ah-order input:not([type=checkbox]),#ah-order textarea{box-sizing:border-box;width:100%;border:1px solid #BBA6C8;border-radius:8px;padding:10px;font-size:16px;color:#3F3249;background:white;min-height:44px}
     #ah-order textarea{resize:vertical;min-height:65px}
+    #ah-order .ah-address-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+    #ah-order .ah-address-row button{min-height:44px;white-space:nowrap}
+    #ah-order .ah-address-search{height:420px;height:min(420px,62dvh);min-height:260px;border:1px solid #BBA6C8;border-radius:8px;overflow:hidden}
+    #ah-order .ah-address-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    #ah-order .ah-address-top button{min-height:36px}
+    #ah-order #ah-address-status{color:#68477F}
     #ah-order .ah-order-consent{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:13px;line-height:1.55}
     #ah-order .ah-order-consent input{margin-top:4px;width:18px;height:18px;flex:none}
     #ah-order p{margin:0;font-size:13px;line-height:1.55}
@@ -308,10 +314,20 @@
       <label>주문자 이름<input id="ah-order-name" autocomplete="name" maxlength="50" required></label>
       <label>연락처<input id="ah-order-phone" type="tel" autocomplete="tel" maxlength="30" required></label>
       <label>받는 분 이름 (주문자와 다르면 입력)<input id="ah-order-recipient" maxlength="50"></label>
-      <label>배송지 (우편번호와 상세 주소)<textarea id="ah-order-address" autocomplete="street-address" maxlength="300" required></textarea></label>
+      <div class="ah-address-row">
+        <label>우편번호<input id="ah-order-postcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="5자리" required></label>
+        <button type="button" class="btn" id="ah-address-find">주소 검색</button>
+      </div>
+      <div id="ah-address-panel" hidden>
+        <div class="ah-address-top"><b>도로명 · 건물명 검색</b><button type="button" class="btn subtle" id="ah-address-close">검색 닫기</button></div>
+        <div class="ah-address-search" id="ah-address-embed"></div>
+      </div>
+      <p id="ah-address-status" role="status" aria-live="polite"></p>
+      <label>도로명주소<input id="ah-order-address" autocomplete="address-line1" maxlength="200" required placeholder="주소 검색 또는 직접 입력"></label>
+      <label>상세주소<input id="ah-order-detail" autocomplete="address-line2" maxlength="100" placeholder="동·호수, 층 등 (해당 시 입력)"></label>
       <label>입금 예정자 이름 (주문자와 다르면 입력)<input id="ah-order-payer" maxlength="50"></label>
       <label>배송 요청사항 (선택)<textarea id="ah-order-note" maxlength="200"></textarea></label>
-      <p>입력한 개인정보는 이 화면에서 주문서를 작성하기 위해서만 사용되며 이 홈페이지의 서버나 브라우저 저장소에 저장되지 않습니다. 판매자에게 직접 전달한 정보는 주문·배송 처리를 위해 이용될 수 있습니다. 공개 게시판이나 단체 대화방에는 공유하지 마세요.</p>
+      <p>입력한 주문 정보는 이 화면에서 주문서를 작성하기 위해 사용되며 이 홈페이지의 서버나 브라우저 저장소에 저장되지 않습니다. 주소 검색을 사용하면 카카오 우편번호 서비스에 검색어가 전달되며, 검색 없이 직접 입력할 수도 있습니다. 판매자에게 직접 전달한 정보는 주문·배송 처리를 위해 이용될 수 있습니다. 공개 게시판이나 단체 대화방에는 공유하지 마세요.</p>
       <label class="ah-order-consent"><input id="ah-order-consent" type="checkbox" required><span>주문서에 포함된 연락처와 배송정보를 판매자에게 비공개로 전달하는 것에 동의합니다.</span></label>
       <div class="ah-order-buttons"><button type="submit" class="btn" id="ah-order-copy">주문서 복사</button><button type="button" class="btn outline" id="ah-order-share">주문서 공유</button></div>
       <p id="ah-order-status" role="status" aria-live="polite"></p>
@@ -319,6 +335,54 @@
     </form>`;
   document.body.append(order);
   let orderItems=[],orderStats=null;
+  let postcodeLoader=null,addressGeneration=0;
+  function loadPostcode(){
+    if(typeof window.kakao?.Postcode==='function')return Promise.resolve(window.kakao.Postcode);
+    if(postcodeLoader)return postcodeLoader;
+    postcodeLoader=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+      script.async=true;
+      script.onload=()=>{if(typeof window.kakao?.Postcode==='function')resolve(window.kakao.Postcode);else reject(new Error('postcode unavailable'));};
+      script.onerror=()=>{script.remove();reject(new Error('postcode load failed'));};
+      document.head.append(script);
+    }).catch(error=>{postcodeLoader=null;throw error;});
+    return postcodeLoader;
+  }
+  function closeAddressSearch(){
+    addressGeneration++;
+    get('ah-address-panel').hidden=true;
+    get('ah-address-embed').replaceChildren();
+    get('ah-address-find').disabled=false;
+  }
+  get('ah-address-close').onclick=()=>{closeAddressSearch();get('ah-address-status').textContent='';get('ah-address-find').focus();};
+  get('ah-address-find').onclick=async()=>{
+    const request=++addressGeneration;
+    const button=get('ah-address-find'),status=get('ah-address-status'),panel=get('ah-address-panel'),target=get('ah-address-embed');
+    button.disabled=true;status.textContent='주소 검색을 불러오는 중입니다.';
+    try{
+      const Postcode=await loadPostcode();
+      if(request!==addressGeneration||!order.open)return;
+      target.replaceChildren();panel.hidden=false;
+      new Postcode({
+        width:'100%',height:'100%',
+        theme:{searchBgColor:'#78548E',queryTextColor:'#FFFFFF'},
+        oncomplete:data=>{
+          if(request!==addressGeneration||!order.open)return;
+          get('ah-order-postcode').value=data.zonecode||'';
+          get('ah-order-address').value=data.roadAddress||data.autoRoadAddress||data.address||data.jibunAddress||'';
+          closeAddressSearch();
+          status.textContent='주소가 입력되었습니다. 상세주소를 확인해 주세요.';
+          get('ah-order-detail').focus();
+        }
+      }).embed(target,{autoClose:false});
+      status.textContent='도로명, 지번 또는 건물명으로 검색하세요.';
+      panel.scrollIntoView({block:'nearest'});
+    }catch(e){
+      if(request!==addressGeneration)return;
+      closeAddressSearch();status.textContent='주소 검색을 불러오지 못했습니다. 우편번호와 주소를 직접 입력해 주세요.';
+    }finally{if(request===addressGeneration)button.disabled=false;}
+  };
   function orderProductLines(){
     return orderItems.map(([code,qty])=>{
       const p=byCode.get(code);
@@ -337,6 +401,7 @@
     const s=stats(),amounts=orderAmounts(s);
     if(!amounts){get('ah-cart-message').textContent='상품 가격이 확인되지 않아 주문금액을 계산할 수 없습니다.';return;}
     orderItems=[...cart];orderStats=s;
+    closeAddressSearch();get('ah-address-status').textContent='';
     get('ah-order-form').reset();
     get('ah-order-summary').textContent=orderSummary();
     get('ah-order-subtotal').textContent=money(amounts.subtotal);
@@ -353,7 +418,7 @@
     return ['[아로마 하루 무통장 입금 주문 요청]',
       ...orderProductLines(),'총 상품 수량: '+orderStats.count+'개',
       '주문자: '+name,'연락처: '+val('phone'),
-      '받는 분: '+(val('recipient')||name),'배송지: '+val('address'),
+      '받는 분: '+(val('recipient')||name),'우편번호: '+val('postcode'),'배송지: '+[val('address'),val('detail')].filter(Boolean).join(' '),
       '입금 예정자: '+(val('payer')||name),
       '배송 요청사항: '+(val('note')||'없음'),
       '상품금액 (회원가 기준): '+money(amounts.subtotal),
@@ -365,7 +430,7 @@
   }
   function validOrder(){
     const f=get('ah-order-form');
-    for(const id of ['name','phone','address']){
+    for(const id of ['name','phone','postcode','address','detail']){
       const field=get('ah-order-'+id);
       field.value=field.value.trim();
     }
@@ -402,6 +467,7 @@
     }
   };
   order.addEventListener('close',()=>{
+    closeAddressSearch();get('ah-address-status').textContent='';
     get('ah-order-form').reset();get('ah-order-text').value='';get('ah-order-fallback').hidden=true;
     get('ah-order-status').textContent='';orderItems=[];orderStats=null;
     if(!dialog.open){renderCart();dialog.showModal();}
