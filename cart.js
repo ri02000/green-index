@@ -1,4 +1,4 @@
-/* Aromaharu cart v14: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
+/* Aromaharu cart v15: bank-transfer totals and private order-request drafting; no automatic submission or payment. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -68,7 +68,9 @@
   #ah-cart-live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   @media(max-width:540px){
     #ah-cart{top:auto;right:0;bottom:max(12px,env(safe-area-inset-bottom,0px));left:0;width:calc(100% - 20px);max-width:none;height:calc(90vh - 12px);height:min(92dvh,calc(100dvh - 24px - env(safe-area-inset-bottom,0px)));max-height:none;border-radius:20px;margin:0 auto}
-    #ah-cart .ah-cart-head{height:44px;box-sizing:border-box;padding:4px 10px}
+    #ah-cart .ah-cart-head{height:auto;min-height:54px;box-sizing:border-box;padding:8px 12px}
+    #ah-cart #ah-cart-close{flex:0 0 auto;min-height:38px;padding:6px 11px;font-size:14px;line-height:1.2}
+    #ah-cart #ah-cart-close:focus-visible{outline-offset:-3px}
     #ah-cart .ah-cart-body{padding:0 10px}
     #ah-cart .ah-cart-foot{padding:8px 10px 10px}
     #ah-cart .ah-cart-photo{width:54px;height:70px;flex-basis:54px}
