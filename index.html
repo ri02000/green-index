@@ -65,6 +65,33 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .share-title p{font-size:13px;line-height:1.7}
  .box{padding:16px}
 }
+@media (min-width:541px) and (max-width:660px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+
+ .product{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:186px;border-radius:14px}
+
+ .photo{height:100%;min-height:186px}
+
+ .photo img{height:155px;max-width:112px}
+
+ .artmark{font-size:8px;bottom:6px;right:5px}
+
+ .prod-body{gap:5px;padding:11px 10px 11px 12px;min-width:0}
+
+ .cat{font-size:10px}
+
+ .product h3{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+
+ .meta{font-size:11px}
+
+ .desc{font-size:12px;min-height:0;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
+ .prod-actions{padding-top:4px;gap:5px;flex-wrap:wrap}
+
+ .prod-actions .btn{min-height:40px}
+
+ .choose{min-height:40px;min-width:65px;justify-content:center}
+}
 @media (max-width:340px){
  .product{grid-template-columns:92px minmax(0,1fr)}
  .photo img{max-width:92px;height:145px}
@@ -172,7 +199,7 @@ header .header-note{margin-left:auto}
 #items .photo>img.oil-photo-10,#sharedItems .photo>img.oil-photo-10{position:absolute;left:50%;top:auto;bottom:14px;transform:translateX(-50%);width:auto;height:168px;max-width:88%;max-height:calc(100% - 28px);object-fit:contain}
 @media(max-width:700px){#items .photo>img.oil-photo-10,#sharedItems .photo>img.oil-photo-10{height:134px}}
 /* Mobile cards: text determines row height, never a tall source image. */
-@media(max-width:540px){
+@media(max-width:660px){
  #items .product,#sharedItems .product{min-height:var(--mobile-card-height,186px);grid-template-rows:auto;align-items:stretch}
  #items .product .photo,#sharedItems .product .photo{height:auto;min-height:0;align-self:stretch;contain:size;overflow:hidden}
  #items .product .photo>img[data-photo-sku],#sharedItems .product .photo>img[data-photo-sku]{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:88%;max-height:156px;object-fit:contain;flex-shrink:0;transform:translate(-50%,-50%)}
@@ -209,14 +236,15 @@ header .header-note{margin-left:auto}
 @media(max-width:700px){#sharebar .sharebar-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}#sharebar #sharebtn{grid-column:1/-1;grid-row:2}#sharebar .sharebar-actions .btn{min-width:0;font-size:13px;padding:8px 6px}body:not(.is-share).ah-has-selection main{padding-bottom:calc(200px + var(--safe-bottom))}}
 @media(max-width:540px){#selectionReview{width:calc(100% - 20px);max-height:92dvh;min-height:0;border-radius:18px;margin:auto}#selectionReview .selection-review-head,#selectionReview .selection-review-foot{padding:10px}#selectionReview .selection-review-body{padding:0 10px}#selectionReview .selection-review-row{gap:8px}#selectionReview .selection-review-photo{width:50px;height:64px;flex-basis:50px}#selectionReview .selection-review-info strong{font-size:16px}#selectionReview .selection-review-remove{padding:6px 8px;font-size:13px}}
 </style><style id="ah-card-responsive-width">
-/* Fixed 290px desktop tracks; change column count instead of shrinking cards. Mobile uses full available width. */
-@media(min-width:541px){
+/* Five fixed-width cards fit in 1510px of content; switch directly from two columns to the horizontal single-card layout. */
+@media(min-width:661px){
+ main{max-width:1550px}
  #items,#sharedItems{grid-template-columns:repeat(auto-fill,290px);justify-content:center}
- #items .product .prod-actions,#sharedItems .product .prod-actions{gap:6px;flex-wrap:nowrap}
+ #items .product .prod-actions,#sharedItems .product .prod-actions{gap:6px;flex-wrap:wrap}
 }
 #items .prod-actions>button,#sharedItems .prod-actions>button,#items .prod-actions .choose,#sharedItems .prod-actions .choose{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 #items .prod-actions .choose input,#sharedItems .prod-actions .choose input{flex-shrink:0}
-@media(max-width:540px){
+@media(max-width:660px){
  #items,#sharedItems{grid-template-columns:minmax(0,1fr);justify-content:stretch}
  #items .product .prod-actions,#sharedItems .product .prod-actions{flex-wrap:wrap;justify-content:flex-start;gap:5px}
 }
@@ -375,7 +403,7 @@ function normalizeOilPhoto(img){
   if(target<50)return;
   const height=target/body,width=height*aspect;
   if(n!=='10'&&(height>area.clientHeight*4||width>area.clientWidth*4))return;
-  const baseline=window.innerWidth<=540?(n==='10'?Math.min(area.clientHeight-12,area.clientHeight/2+74):area.clientHeight/2+74):area.clientHeight-14;
+  const baseline=window.innerWidth<=660?(n==='10'?Math.min(area.clientHeight-12,area.clientHeight/2+74):area.clientHeight/2+74):area.clientHeight-14;
   Object.assign(img.style,{position:'absolute',height:height+'px',width:width+'px',maxWidth:'none',maxHeight:'none',left:(area.clientWidth/2-width*box.centerX)+'px',top:(baseline-height*box.bottom)+'px',transform:'none',objectFit:'contain',...(n==='10'?{bottom:'auto'}:{})});
   img.dataset.bottleNormalized='true';
  }catch(e){/* Preserve CSS fallback if pixels cannot be measured. */}
@@ -430,7 +458,7 @@ function fitEnlargedCardPhoto(img){
  const b=enlargedCardBounds.get(img),stage=img.parentElement;
  if(!b||!stage||!stage.clientWidth||!stage.clientHeight)return;
  const ratio=img.naturalHeight/img.naturalWidth;
- const mobile=window.innerWidth<=540;
+ const mobile=window.innerWidth<=660;
  const targetWidth=stage.clientWidth*(mobile?.86:.65),targetHeight=Math.min(stage.clientHeight*.68,mobile?152:Infinity);
  const bottleHeight=Math.min(148,stage.clientWidth*.86/trueMemoryWidestGroup,stage.clientHeight*.72);
  const width=b.bottleHeight?bottleHeight/(b.bottleHeight*ratio):Math.min(targetWidth/b.w,targetHeight/(b.h*ratio));
@@ -541,7 +569,7 @@ if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?locatio
    Chrome mobile toolbar changes viewport height while scrolling. Only a layout
    width/content/font change can require a fresh intrinsic-height measurement. */
 (()=>{
- const mq=window.matchMedia('(max-width:540px)');
+ const mq=window.matchMedia('(max-width:660px)');
  const roots=[document.getElementById('items'),document.getElementById('sharedItems')].filter(Boolean);
  const states=new WeakMap(),dirty=new Set(roots);
  let pending=false;
