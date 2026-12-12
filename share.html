@@ -501,7 +501,7 @@ function render(){
  const showBestFirst=!q&&!tag&&(!cat||cat==='베스트');
  matched.sort((a,b)=>showBestFirst?((BEST_ORDER.get(a.p.code)??Infinity)-(BEST_ORDER.get(b.p.code)??Infinity)||a.p.name.localeCompare(b.p.name,'ko')):b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
  const bestCount=showBestFirst?matched.filter(x=>BEST_ORDER.has(x.p.code)).length:0;
- $('#resultinfo').textContent=`${matched.length}개 검색됨 · 전체 ${DATA.length}개 · 설명 보유 ${DATA.filter(x=>x.summary).length}개 · 사진 경로 ${DATA.filter(x=>x.image_path).length}개 · 전체 선택 가능`;
+ $('#resultinfo').textContent=`상품 ${matched.length}개`;
  $('#items').innerHTML=matched.map((x,i)=>(bestCount&&i===0?'<h2 class="best-section-heading">베스트 <small>BEST · '+bestCount+'개</small></h2>':bestCount&&i===bestCount?'<h2 class="best-section-heading all-section-heading">전체 상품 <small>베스트 제외 '+(matched.length-bestCount)+'개</small></h2>':'')+card(x.p)).join('')||'<div class="empty">검색 결과가 없어요. 다른 키워드나 태그로 검색해 보세요. 질환 치료 효능은 별도로 검증하기 전까지 검색어에 포함하지 않습니다.</div>';
  $('#active-tag-label').innerHTML=tag?`<span class="filtered-tag">선택한 태그 #${esc(tag)} <button type="button" id="tagreset">해제</button></span>`:'';
  if(tag)$('#tagreset').onclick=()=>{$('#tagfilter').value='';render()};
