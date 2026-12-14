@@ -119,3 +119,6 @@
 
 ## 선호 제품 관리
 points-favorites.js의 AROMA_POINT_FAVORITES 배열에서 제품번호 문자열을 추가·삭제·재정렬한다. 차감값과 명칭은 기존 카탈로그를 사용한다. 중복 번호는 한 번만 표시하고 미등록·불가 제품은 건너뛴다. 선택 빈도는 수집하지 않는다.
+
+## 회원가입 안내
+membership-config.js의 AROMA_MEMBERSHIP_URL에 운영자가 제공한 도테라 공식 HTTPS 주소만 등록한다. 빈 값은 준비 중 상태로 유지된다. 상품 수는 DATA.length를 사용한다.
