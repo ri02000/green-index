@@ -107,3 +107,6 @@
 주문서 v19는 배송비 안내 바로 아래에 공식몰 직접 배송 문구를 표시한다. 상품 목록에서 소비자가 대비 비교 문구를 제외했다.
 
 장바구니 스크립트 로드 버전 20. 가격 표기는 판매가 및 판매가 합계로 통일했다.
+
+## 포인트 계산기 관리
+가격표만 바뀌면 python3 scripts/import_points.py 가격표.docx 로 points-data.js와 대조 CSV를 재생성한다(python-docx 필요). --check는 쓰지 않고 일치 여부를 검사한다. 기존 감사 기록을 보존하려면 다음 버전의 출력 파일명을 바꾼다. 개별 수정은 points-data.js의 제품번호별 문자열(소수 둘째 자리까지 또는 불가)을 사용한다. 변경 후 두 HTML의 데이터 버전 갱신과 node scripts/check-points.cjs, node scripts/check-sale.cjs 검증을 진행한다. 금액·PV·크레딧은 차감 포인트와 별개다.
