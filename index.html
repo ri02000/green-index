@@ -248,6 +248,19 @@ header .header-note{margin-left:auto}
  #items,#sharedItems{grid-template-columns:minmax(0,1fr);justify-content:stretch}
  #items .product .prod-actions,#sharedItems .product .prod-actions{flex-wrap:wrap;justify-content:flex-start;gap:5px}
 }
+</style><style>
+.ah-prices{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 5px;margin-top:8px}
+.ah-prices .price-lines{margin-top:0!important;white-space:nowrap}
+.ah-sale{display:grid;justify-items:center;align-content:center;color:#70468a;background:#f5eef9;border-radius:9px;line-height:1.35;padding:5px 6px;font-size:11px;font-weight:600;letter-spacing:-.04em;white-space:nowrap}
+.ah-sale strong{font-size:18px;font-weight:800;letter-spacing:-.035em;color:#63377e}
+#selectionReview .ah-review-sale{color:#683b82;font-weight:700}
+@media(max-width:540px){.ah-sale{padding:4px 3px}}
+@media(max-width:374px){
+ .ah-prices{column-gap:3px}
+ .ah-prices .price-lines{letter-spacing:-.045em}
+ .ah-sale{white-space:normal;word-break:keep-all;text-align:center;width:min-content;min-width:70px;font-size:10.5px;padding:3px 2px}
+ .ah-sale strong{white-space:nowrap;font-size:17.5px;letter-spacing:-.05em}
+}
 </style></head><body><header><div class="brand">🌿 아로마 하루<small>AROMA GUIDE &amp; SHOP</small></div><span class="ah-brand-doterra" aria-label="doTERRA">dōTERRA<sup>®</sup></span><span class="header-note">아로마 제품 정보 · 쇼핑 안내</span></header><main><section class="adminview"><section class="hero"><div><div class="eyebrow">향으로 만나는 좋은 하루🌿</div><h1 class="aroma-one-line">마음 돌봄&nbsp;·&nbsp;활력&nbsp;·&nbsp;일상 속 아로마</h1><p>오늘의 기분과 일상에 어울리는 아로마를 편하게 찾아보세요.</p></div><div class="hero-side"><strong id="total">—</strong>제품 목록</div></section><section class="toolbar" role="search"><input id="search" type="search" placeholder="이름 · 성분 · 향 · 사용법 · 키워드 검색" aria-label="제품 검색"><select id="tagfilter" aria-label="검색 태그"><option value="">전체 태그</option></select><select id="category" aria-label="카테고리"><option value="">전체 카테고리</option></select><select id="matchmode" aria-label="검색어 조합"><option value="all">모든 단어 포함</option><option value="any">하나라도 포함</option></select><button class="btn subtle" id="clear">초기화</button></section><div class="quick-search" id="quick" aria-label="빠른 검색어"><span>빠른 검색</span></div><p class="search-explain">제품명 외에 성분·향·사용법·검색 키워드와 태그까지 검색해요. 태그는 탐색용 분류이며 치료 효능을 뜻하지 않아요.</p><div id="active-tag-label"></div><div class="stats"><span id="resultinfo"></span></div><section class="grid" id="items" aria-live="polite"></section><div class="sharebar" id="sharebar"><div><strong><span id="count">0</span>개 제품 선택</strong><div style="font-size:12px;color:#F2E8F7;margin-top:3px">상대방에게는 선택한 제품만 보여줘요 · 검증 전 자료는 초안으로 표시</div></div><div class="sharebar-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="reviewSelection">선택 제품 확인</button><button class="btn" id="sharebtn">🔗 선택 제품 링크 복사</button><button class="btn outline" id="clearSelection">선택 해제</button></div></div></section><section class="shareview"><div class="share-title"><span class="badge-small">맞춤 제품 안내</span><h1>선택된 제품 안내</h1><p>추천이나 치료 처방이 아닌 제품 정보 안내 자료입니다. 자세한 사항은 각 제품을 눌러 확인하고, 구매를 원하면 원하는 제품만 장바구니에 담아 주문서를 작성하세요.</p></div><div class="notice"><strong>자료 검증 중</strong><span>선택된 제품 중 검증 전 항목이 포함될 수 있습니다. 내용은 시험용 초안이며, 사용법·주의사항 등은 제품의 최신 공식 표시와 대조 전입니다.</span></div><div class="stats"><span id="shareinfo"></span><span>아로마 하루 · 개인별 제품 안내</span></div><section class="grid" id="sharedItems"></section><div class="box"><h2>안내</h2><p>본 사이트의 설명은 공개 자료를 참고해 정리 중인 시험판 정보입니다. 개별 제품의 세부 내용은 아직 원문과 최종 대조되지 않았습니다. 제품은 의약품이 아니며 특정 질환의 치료 효과를 의미하지 않습니다. 제품별 사용·안전 지침과 표시 사항을 우선 확인하세요.</p></div></section><footer>아로마 하루는 아로마 제품 정보와 쇼핑 안내를 제공하며, doTERRA 공식몰과 별도로 운영됩니다. 온라인 주문·결제 기능은 준비 중입니다. 제품 코드·용량 등은 2026.01 공식 가격표를 참고했으며 현재 판매 상태와 가격을 보증하지 않습니다. 제품의 원문 일치 여부는 제품마다 검증 상태를 구분하여 표시합니다. 공식 한국 상세 페이지를 대조한 핵심 요약만 공개합니다. 제품 사진은 홈페이지 내부에 저장된 파일을 사용합니다. 현재 포장과 이미지 사용 권한은 별도로 확인해야 합니다. 제품의 안전 관련 내용은 각 포장 표시를 확인하세요.</footer></main><dialog id="selectionReview" aria-labelledby="selectionReviewTitle">
   <div class="selection-review-head"><h2 id="selectionReviewTitle">선택 제품 확인 <span id="selectionReviewCount"></span></h2><button type="button" class="btn subtle" id="selectionReviewClose">닫기 ✕</button></div>
   <div class="selection-review-body" id="selectionReviewList" role="region" aria-label="선택한 제품 목록" tabindex="0"></div>
@@ -430,7 +443,20 @@ function photoForCard(p){
  return local&&bottle?'thumbs/'+p.image_path.slice(7):p.image_path;
 }
 const priceFmt=n=>n!==undefined&&n!==null&&String(n).trim()&&Number.isFinite(Number(n))?Number(n).toLocaleString('ko-KR')+'원':'';
-const priceMarkup=p=>p.category==='신규회원용 키트'?'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72"><span style="display:block">소비자가 <strong>'+(priceFmt(p.price_krw)||'미확인')+'</strong></span><span>가입 회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>'+(p.pv?'<span style="display:block">PV '+esc(p.pv)+'</span>':'')+(p.save_krw?'<span style="display:block">카탈로그 절약액 '+priceFmt(p.save_krw)+'</span>':'')+'<span style="display:block;font-size:11px">신규회원 가입 전용 · 가입 시 조건 확인</span></div>':'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72">'+(priceFmt(p.price_krw)?'<span>소비자가 <strong>'+priceFmt(p.price_krw)+'</strong></span>':'<span>소비자가 확인 중</span>')+(priceFmt(p.member_price_krw)?'<span style="display:block">회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>':'')+(p.pv!==undefined&&p.pv!==''?'<span style="display:block">PV '+esc(String(p.pv))+'</span>':'')+'</div>';
+function salePrice(p){
+ const memberPrice=Number(p.member_price_krw);
+ if(p.category==='신규회원용 키트'||!Number.isSafeInteger(memberPrice)||memberPrice<=0)return null;
+ return Math.round(memberPrice * 1.15 / 1000) * 1000;
+}
+function saleLabel(p){
+ return p.category==='신규회원용 키트'?'가입 전용':priceFmt(salePrice(p))||'확인 중';
+}
+function priceMarkup(p){
+ const original=referencePrices(p);
+ if(p.category==='신규회원용 키트')return original;
+ return '<div class="ah-prices">'+original+'<div class="ah-sale">아로마하루 판매가<strong>'+saleLabel(p)+'</strong></div></div>';
+}
+const referencePrices=p=>p.category==='신규회원용 키트'?'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72"><span style="display:block">소비자가 <strong>'+(priceFmt(p.price_krw)||'미확인')+'</strong></span><span>가입 회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>'+(p.pv?'<span style="display:block">PV '+esc(p.pv)+'</span>':'')+(p.save_krw?'<span style="display:block">카탈로그 절약액 '+priceFmt(p.save_krw)+'</span>':'')+'<span style="display:block;font-size:11px">신규회원 가입 전용 · 가입 시 조건 확인</span></div>':'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72">'+(priceFmt(p.price_krw)?'<span>소비자가 <strong>'+priceFmt(p.price_krw)+'</strong></span>':'<span>소비자가 확인 중</span>')+(priceFmt(p.member_price_krw)?'<span style="display:block">회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>':'')+(p.pv!==undefined&&p.pv!==''?'<span style="display:block">PV '+esc(String(p.pv))+'</span>':'')+'</div>';
 function memberCreditMarkup(p){const v=p.member_credit;if(v===undefined||v===null||v===''||!Number.isFinite(Number(v))||Number(v)<0)return '';const label='회원 크레딧 '+String(v);return '<span class="member-credit" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 36 44" aria-hidden="true" focusable="false"><path d="M18 0C17 9 2 20 2 29a16 16 0 0 0 32 0C34 20 19 9 18 0Z"/></svg><span>'+esc(String(v))+'</span></span>'}
 function memberCreditDetail(p){
   const badge=memberCreditMarkup(p);
@@ -523,7 +549,7 @@ function renderSelectionReview(){
  list.innerHTML=[...selection].map(code=>{
   const p=byCode.get(code);if(!p)return '';
   const img=p.image_path?'<img src="'+esc(p.image_path)+'" alt="'+esc(p.name)+' 제품 사진" loading="lazy">':'<small>사진 없음</small>';
-  return '<div class="selection-review-row"><div class="selection-review-photo">'+img+'</div><div class="selection-review-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.volume||'')+' · #'+esc(code)+'</small><div class="selection-review-prices"><span>소비자가 <b>'+price(p.price_krw)+'</b></span><span>회원가 <b>'+price(p.member_price_krw)+'</b></span></div></div><button type="button" class="btn outline selection-review-remove" data-review-remove="'+esc(code)+'" aria-label="'+esc(p.name)+' 선택 해제">해제</button></div>';
+  return '<div class="selection-review-row"><div class="selection-review-photo">'+img+'</div><div class="selection-review-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.volume||'')+' · #'+esc(code)+'</small><div class="selection-review-prices"><span>소비자가 <b>'+price(p.price_krw)+'</b></span><span>회원가 <b>'+price(p.member_price_krw)+'</b></span><span class="ah-review-sale">아로마하루 판매가 <b>'+saleLabel(p)+'</b></span></div></div><button type="button" class="btn outline selection-review-remove" data-review-remove="'+esc(code)+'" aria-label="'+esc(p.name)+' 선택 해제">해제</button></div>';
  }).join('')||'<p style="padding:16px 0;text-align:center">선택한 제품이 없습니다.</p>';
  list.scrollTop=previousScroll;
  $('#selectionReviewCopy').disabled=selection.size===0;
@@ -633,7 +659,7 @@ if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?locatio
  schedule();
 })();
 
-</script><script src="cart.js?v=16"></script><style>
+</script><script src="cart.js?v=17"></script><style>
 #ah-back-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;min-width:48px;min-height:48px;padding:7px 11px;border:1px solid #b99bc9;border-radius:14px;background:#fff;color:#68477F;box-shadow:0 3px 14px #49345426;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
 #ah-back-top[hidden]{display:none!important}#ah-back-top:hover{background:#F0E6F5}#ah-back-top:focus-visible{outline:3px solid #9874AD;outline-offset:3px}
 </style><button id="ah-back-top" type="button" hidden aria-label="페이지 맨 위로 이동"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>맨 위로</button><script>

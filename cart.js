@@ -1,4 +1,4 @@
-/* Aromaharu cart v16: owner-only web-app integration test; public order flow remains unchanged. */
+/* Aromaharu cart v17: owner-only web-app integration test; public order flow remains unchanged. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -120,6 +120,18 @@
     #ah-cart #ah-cart-order{grid-column:auto}
   }
   `;
+  css.textContent+=`
+  #ah-cart .ah-cart-summary .ah-sale-total{grid-column:1/-1;background:#eee2f5;color:#62377b;display:flex;align-items:center;flex-wrap:wrap;padding:6px 9px}
+  #ah-cart .ah-sale-total small{font-size:14px;color:inherit}
+  #ah-cart .ah-sale-total strong{margin-left:auto;font-size:23px;font-weight:850}
+  #ah-cart .ah-cart-values .ah-sale-line{grid-column:1/-1;color:#693b85;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+  @media(max-width:540px){#ah-cart .ah-cart-summary>div:not(.ah-sale-total){display:flex;flex-wrap:wrap}#ah-cart .ah-cart-summary strong{margin-left:auto}}
+  #ah-cart .ah-cart-line b{white-space:nowrap}
+  #ah-cart .ah-sale-line span{word-break:keep-all;white-space:normal}
+  #ah-cart #ah-saving-label{word-break:keep-all}
+  @media(max-width:540px){#ah-cart #ah-saving-label{font-size:12px}#ah-cart .ah-sale-line span{display:block}}
+  @media(max-height:600px){#ah-cart[open]{overflow-y:auto;display:block}#ah-cart #ah-cart-list{overflow:visible;max-height:none}}
+  `;
   document.head.append(css);
   const open=document.createElement('button');
   open.type='button';open.className='ah-cart-open';open.id='ah-cart-open';
@@ -137,12 +149,13 @@
       <div class="ah-cart-summary" aria-live="polite">
         <div><small><span class="ah-label-desktop">소비자가 합계</span><span class="ah-label-mobile">소비자가</span></small><strong id="ah-cart-retail"></strong></div>
         <div><small><span class="ah-label-desktop">회원가 합계</span><span class="ah-label-mobile">회원가</span></small><strong id="ah-cart-member"></strong></div>
-        <div><small>절약액</small><strong id="ah-cart-saving"></strong></div>
+        <div><small id="ah-saving-label">절약액</small><strong id="ah-cart-saving"></strong></div>
         <div class="ah-cart-credit"><small>${drop}<span class="ah-label-desktop">물방울 크레딧</span><span class="ah-label-mobile">물방울</span></small><strong id="ah-cart-credit"></strong></div>
         <div><small>PV</small><strong id="ah-cart-pv"></strong></div>
         <div><small><span class="ah-label-desktop">총 상품 수량</span><span class="ah-label-mobile">총 수량</span></small><strong id="ah-cart-count"></strong></div>
+        <div class="ah-sale-total"><small>아로마하루 판매가 합계</small><strong id="ah-cart-sale"></strong></div>
       </div>
-      <p class="ah-cart-note">회원가 기준 주문 · 재고 확인 후 입금 <span id="ah-cart-missing"></span></p>
+      <p class="ah-cart-note">판매가 기준 주문 · 재고 확인 후 입금 <span id="ah-cart-missing"></span></p>
       <div class="ah-cart-actions">
         <button type="button" class="btn subtle" id="ah-cart-clear">전체 비우기</button>
         <button type="button" class="btn" id="ah-cart-copy">상품 목록 복사</button>
@@ -153,18 +166,26 @@
   document.body.append(dialog);
   function totals(items,lookup){
  const n=v=>v==null||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
- const t={count:0,retail:0,member:0,credit:0,pv:0,saving:0,retailMissing:0,memberMissing:0,creditMissing:0,pvMissing:0,savingMissing:0};
+ const t={count:0,sale:0,saleMissing:0,retail:0,member:0,credit:0,pv:0,saving:0,retailMissing:0,memberMissing:0,creditMissing:0,pvMissing:0,savingMissing:0};
  for(const [code,qty] of items){
   const p=lookup.get(code);if(!p)continue;
   t.count+=qty;
-  const a=n(p.price_krw),b=n(p.member_price_krw),c=n(p.member_credit),v=n(p.pv);
-  for(const [k,val] of [['retail',a],['member',b],['credit',c],['pv',v]]){
+  const a=n(p.price_krw),b=n(p.member_price_krw),c=n(p.member_credit),v=n(p.pv),unit=salePrice(p);
+  for(const [k,val] of [['sale',unit],['retail',a],['member',b],['credit',c],['pv',v]]){
    if(val===null)t[k+'Missing']+=qty;else t[k]+=val*qty;
   }
-  if(a===null||b===null)t.savingMissing+=qty;else t.saving+=(a-b)*qty;
+  if(a===null||unit===null)t.savingMissing+=qty;else t.saving+=(a-unit)*qty;
  }
  return t;
 }
+  function saleLine(p,qty){
+    const unit=salePrice(p);
+    return saleLabel(p)+(unit===null?'':' × '+qty+' = '+money(unit*qty));
+  }
+  function comparison(s){
+    if(s.savingMissing)return '소비자가 대비 비교 불가';
+    return '소비자가 대비 '+(s.saving<0?'초과액 ':'절약액 ')+money(Math.abs(s.saving));
+  }
   function stats(){return totals(cart,byCode);}
   function syncButtons(){
     document.querySelectorAll('[data-ah-add]').forEach(b=>{
@@ -187,6 +208,7 @@
           <div class="ah-cart-name">${esc(p.name)}</div>
           <small>#${esc(code)}${p.volume?' · '+esc(p.volume):''}</small>
           <div class="ah-cart-values">
+            <small class="ah-cart-line ah-sale-line">아로마하루 판매가 <span>${saleLine(p,qty)}</span></small>
             ${line('소비자가',a,money)}${line('회원가',b,money)}
             ${line(drop+'물방울',c,fmt,'ah-cart-credit-line')}${line('PV',v)}
           </div>
@@ -204,17 +226,19 @@
       img.addEventListener('error',fail,{once:true});
       if(img.complete&&!img.naturalWidth)fail();
     });
+    get('ah-saving-label').textContent=s.savingMissing?'가격 비교':s.saving<0?'소비자가 대비 초과액':'소비자가 대비 절약액';
+    get('ah-cart-sale').textContent=s.saleMissing?'확인 필요':money(s.sale);
     for(const k of ['retail','member','saving','credit','pv']){
       const field=get('ah-cart-'+k);
-      const full=totalText(s,k,['retail','member','saving'].includes(k)?money:fmt);
+      const full=k==="saving"?(s.savingMissing?"비교 불가":money(Math.abs(s.saving))):totalText(s,k,['retail','member','saving'].includes(k)?money:fmt);
       field.textContent=s[k+'Missing']?full.split(' (')[0]+'*':full;
       field.setAttribute('aria-label',full);
       field.title=full;
     }
     get('ah-cart-count').textContent=s.count+'개';
-    get('ah-cart-missing').textContent=['retail','member','saving','credit','pv'].some(k=>s[k+'Missing'])?'* 미확인 제외':'';
-    get('ah-cart-clear').disabled=!s.count;get('ah-cart-copy').disabled=!s.count;get('ah-cart-order').disabled=!s.count||!!s.memberMissing;
-    get('ah-cart-order').title=s.memberMissing?'회원가가 확인되지 않은 상품은 주문할 수 없습니다.':'';
+    get('ah-cart-missing').textContent=s.saleMissing?' · 가입 전용 또는 가격 미확인 상품을 빼 주세요.':['retail','member','saving','credit','pv'].some(k=>s[k+'Missing'])?'* 미확인 제외':'';
+    get('ah-cart-clear').disabled=!s.count;get('ah-cart-copy').disabled=!s.count;get('ah-cart-order').disabled=!s.count||!!s.saleMissing;
+    get('ah-cart-order').title=s.saleMissing?'가입 전용 또는 판매가 미확인 상품은 주문할 수 없습니다.':'';
     if(!storageOK)get('ah-cart-message').textContent='브라우저 저장 기능을 사용할 수 없어 새로고침하면 목록이 사라질 수 있습니다.';
     syncButtons();
   }
@@ -268,14 +292,14 @@
     const s=stats();
     const lines=['아로마 하루 장바구니',...Array.from(cart,([code,qty])=>{
       const p=byCode.get(code);
-      return p.name+' (#'+code+') × '+qty+' | 소비자가 '+shown(number(p.price_krw),money)+' | 회원가 '+shown(number(p.member_price_krw),money)+' | 물방울 '+shown(number(p.member_credit))+' /개 | PV '+shown(number(p.pv))+' /개';
-    }),'소비자가 합계: '+totalText(s,'retail',money),'회원가 합계: '+totalText(s,'member',money),'절약액: '+totalText(s,'saving',money),'물방울 크레딧 합계: '+totalText(s,'credit'),'PV 합계: '+totalText(s,'pv'),'총 수량: '+s.count+'개','정상 회원 크레딧 기준. 상품 목록이며 주문·결제 내역이 아닙니다.'];
+      return p.name+' (#'+code+') × '+qty+' | 아로마하루 판매가 '+saleLine(p,qty)+' | 소비자가 '+shown(number(p.price_krw),money)+' | 회원가 '+shown(number(p.member_price_krw),money)+' | 물방울 '+shown(number(p.member_credit))+' /개 | PV '+shown(number(p.pv))+' /개';
+    }),'소비자가 합계: '+totalText(s,'retail',money),'회원가 합계: '+totalText(s,'member',money),'아로마하루 판매가 합계: '+(s.saleMissing?'확인 필요':money(s.sale)),comparison(s),'물방울 크레딧 합계: '+totalText(s,'credit'),'PV 합계: '+totalText(s,'pv'),'총 수량: '+s.count+'개','정상 회원 크레딧 기준. 상품 목록이며 주문·결제 내역이 아닙니다.'];
     const value=lines.join('\n');
     try{await navigator.clipboard.writeText(value);get('ah-cart-message').textContent='상품 목록을 복사했어요.';}
     catch(e){window.prompt('상품 목록을 복사하세요.',value);}
   };
 
-  // Order drafting only. Customer details never go to localStorage, GitHub, or an external endpoint.
+  // Public orders use manual sharing. Only the existing test mode posts to Apps Script.
   const orderStyle=document.createElement('style');
   orderStyle.textContent=`
     #ah-order{position:fixed;inset:0;transform:none;box-sizing:border-box;width:min(590px,calc(100% - 24px));height:fit-content;min-height:0;max-height:92vh;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:18px;color:#3F3249;background:white;overflow:hidden;isolation:isolate;clip-path:inset(0 round 18px)}
@@ -318,7 +342,7 @@
     <form id="ah-order-form">
       <div class="ah-order-summary" id="ah-order-summary"></div>
       <div class="ah-order-pay" aria-label="입금 금액 안내">
-        <div class="ah-order-pay-row"><span>상품금액 (회원가 기준)</span><strong id="ah-order-subtotal"></strong></div>
+        <div class="ah-order-pay-row"><span>아로마하루 판매가 합계</span><strong id="ah-order-subtotal"></strong></div>
         <div class="ah-order-pay-row"><span>배송비</span><strong id="ah-order-shipping"></strong></div>
         <div class="ah-order-pay-row ah-order-total"><span>총 송금하실 금액</span><strong id="ah-order-total"></strong></div>
         <p>상품금액 50,000원 이하 배송비 4,500원 · 50,000원 초과 무료배송</p>
@@ -409,16 +433,16 @@
   function orderProductLines(){
     return orderItems.map(([code,qty])=>{
       const p=byCode.get(code);
-      return p.name+' (#'+code+') × '+qty+'개 | '+money(number(p.member_price_krw))+' × '+qty+' = '+money(number(p.member_price_krw)*qty);
+      return p.name+' (#'+code+') × '+qty+'개 | 아로마하루 판매가 '+saleLine(p,qty);
     });
   }
   function orderAmounts(s){
-    if(!s.count||s.memberMissing||!Number.isSafeInteger(s.member)||s.member<0) return null;
-    const shipping=s.member<=50000?4500:0;
-    return {subtotal:s.member,shipping,total:s.member+shipping};
+    if(!s.count||s.saleMissing||!Number.isSafeInteger(s.sale)||s.sale<0) return null;
+    const shipping=s.sale<=50000?4500:0;
+    return {subtotal:s.sale,shipping,total:s.sale+shipping};
   }
   function orderSummary(){
-    return [...orderProductLines(),'총 상품 수량: '+orderStats.count+'개'].join('\n');
+    return [...orderProductLines(),comparison(orderStats),'총 상품 수량: '+orderStats.count+'개'].join('\n');
   }
   function startOrder(){
     const s=stats(),amounts=orderAmounts(s);
@@ -439,12 +463,12 @@
     const val=id=>get('ah-order-'+id).value.trim();
     const name=val('name'),amounts=orderAmounts(orderStats);
     return ['[아로마 하루 무통장 입금 주문 요청]',
-      ...orderProductLines(),'총 상품 수량: '+orderStats.count+'개',
+      ...orderProductLines(),comparison(orderStats),'총 상품 수량: '+orderStats.count+'개',
       '주문자: '+name,'연락처: '+val('phone'),
       '받는 분: '+(val('recipient')||name),'우편번호: '+val('postcode'),'배송지: '+[val('address'),val('detail')].filter(Boolean).join(' '),
       '입금 예정자: '+(val('payer')||name),
       '배송 요청사항: '+(val('note')||'없음'),
-      '상품금액 (회원가 기준): '+money(amounts.subtotal),
+      '아로마하루 판매가 합계: '+money(amounts.subtotal),
       '배송비: '+money(amounts.shipping),
       '총 송금액: '+money(amounts.total),
       '결제 방식: 계좌이체 (입금 전 판매자 확인)',
@@ -484,12 +508,14 @@
     if(orderTestMode){
       const val=id=>get('ah-order-'+id).value.trim();
       const amounts=orderAmounts(orderStats);
-      const data={requestId:orderRequestId,name:'[모의 주문] '+val('name'),phone:val('phone'),email:'',address:[val('postcode'),val('address'),val('detail')].filter(Boolean).join(' '),items:orderProductLines().join('\n'),quantity:orderStats.count,total:amounts.total,credit:totalText(orderStats,'credit'),note:'모의 주문입니다. 발송 금지. 받는 분: '+val('recipient')+' / 입금 예정자: '+val('payer')+' / '+val('note'),consent:get('ah-order-consent').checked,products:orderItems.map(([code,qty])=>({code:String(code),qty}))};
+      const data={requestId:orderRequestId,name:'[모의 주문] '+val('name'),phone:val('phone'),email:'',address:[val('postcode'),val('address'),val('detail')].filter(Boolean).join(' '),items:orderSummary()+'\n아로마하루 판매가 합계 '+money(amounts.subtotal)+' / 배송비 '+money(amounts.shipping),subtotal:amounts.subtotal,shipping:amounts.shipping,quantity:orderStats.count,total:amounts.total,credit:totalText(orderStats,'credit'),note:'모의 주문입니다. 발송 금지. 받는 분: '+val('recipient')+' / 입금 예정자: '+val('payer')+' / '+val('note'),consent:get('ah-order-consent').checked,products:orderItems.map(([code,qty])=>({code:String(code),qty,salePrice:salePrice(byCode.get(code)),subtotal:salePrice(byCode.get(code))*qty}))};
       const post=document.createElement('form');post.method='POST';post.action=orderEndpoint;post.target='_blank';post.setAttribute('rel','noopener');
       const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(data);post.append(input);document.body.append(post);
       try{post.submit();get('ah-order-status').textContent='테스트 주문을 전송했습니다. 새 탭의 실제 접수 결과를 확인하세요.';}finally{post.remove();}
       return;
     }
+    const amounts=orderAmounts(orderStats);
+    if(!window.confirm('주문 내용 확인\n\n'+orderSummary()+'\n아로마하루 판매가 합계 '+money(amounts.subtotal)+'\n배송비 '+money(amounts.shipping)+'\n총 송금액 '+money(amounts.total)+'\n\n주문서를 공유하거나 복사할까요?'))return;
     if(typeof navigator.share!=='function'){await copyOrder();return;}
     try{
       await navigator.share({text:orderText()});
