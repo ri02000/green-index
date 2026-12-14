@@ -1,4 +1,4 @@
-/* Aromaharu cart v18: owner-only web-app integration test; public order flow remains unchanged. */
+/* Aromaharu cart v19: owner-only web-app integration test; public order flow remains unchanged. */
 (() => {
   'use strict';
   const key = 'aromaharu.cart.v1', cart = new Map();
@@ -179,10 +179,6 @@
     const unit=salePrice(p);
     return saleLabel(p)+(unit===null?'':' × '+qty+' = '+money(unit*qty));
   }
-  function comparison(s){
-    if(s.savingMissing)return '소비자가 대비 비교 불가';
-    return '소비자가 대비 '+(s.saving<0?'초과액 ':'절약액 ')+money(Math.abs(s.saving));
-  }
   function stats(){return totals(cart,byCode);}
   function syncButtons(){
     document.querySelectorAll('[data-ah-add]').forEach(b=>{
@@ -324,6 +320,8 @@
     #ah-order .ah-order-pay-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
     #ah-order .ah-order-total{border-top:1px solid #DCCBE5;padding-top:8px;font-weight:700}
     #ah-order .ah-order-total strong{font-size:23px;color:#68477F;font-variant-numeric:tabular-nums}
+    #ah-order .ah-delivery-note{display:flex;align-items:flex-start;gap:6px;color:#68477F;word-break:keep-all;overflow-wrap:anywhere}
+    #ah-order .ah-delivery-note svg{flex:none;margin-top:2px}
     #ah-order .ah-order-account{overflow-wrap:anywhere;font-size:14px}
     #ah-order #ah-order-copy-bank{min-height:42px}
     #ah-order #ah-order-text{font-size:14px;min-height:150px}
@@ -342,6 +340,12 @@
         <div class="ah-order-pay-row"><span>배송비</span><strong id="ah-order-shipping"></strong></div>
         <div class="ah-order-pay-row ah-order-total"><span>총 송금하실 금액</span><strong id="ah-order-total"></strong></div>
         <p>상품금액 50,000원 이하 배송비 4,500원 · 50,000원 초과 무료배송</p>
+        <p class="ah-delivery-note">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17H2V5h12v12H8M14 9h4l4 5v3h-2m-4 0h-2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>
+          </svg>
+          <span>주문하신 제품은 도테라 코리아 본사 공식몰을 통해 고객님의 배송지로 직접 배송됩니다.</span>
+        </p>
         <div class="ah-order-account"><b>${esc(transferAccount.bank)} ${esc(transferAccount.number)}</b><br>예금주: ${esc(transferAccount.holder)}</div>
         <button type="button" class="btn outline" id="ah-order-copy-bank">계좌번호 복사</button>
         <p id="ah-order-bank-status" role="status" aria-live="polite"></p>
@@ -438,7 +442,7 @@
     return {subtotal:s.sale,shipping,total:s.sale+shipping};
   }
   function orderSummary(){
-    return [...orderProductLines(),comparison(orderStats),'총 상품 수량: '+orderStats.count+'개'].join('\n');
+    return [...orderProductLines(),'총 상품 수량: '+orderStats.count+'개'].join('\n');
   }
   function startOrder(){
     const s=stats(),amounts=orderAmounts(s);
@@ -459,7 +463,7 @@
     const val=id=>get('ah-order-'+id).value.trim();
     const name=val('name'),amounts=orderAmounts(orderStats);
     return ['[아로마 하루 무통장 입금 주문 요청]',
-      ...orderProductLines(),comparison(orderStats),'총 상품 수량: '+orderStats.count+'개',
+      ...orderProductLines(),'총 상품 수량: '+orderStats.count+'개',
       '주문자: '+name,'연락처: '+val('phone'),
       '받는 분: '+(val('recipient')||name),'우편번호: '+val('postcode'),'배송지: '+[val('address'),val('detail')].filter(Boolean).join(' '),
       '입금 예정자: '+(val('payer')||name),
