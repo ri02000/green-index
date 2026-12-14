@@ -67,10 +67,9 @@
     text(body,'strong',s.title);
     if(s.description)text(body,'span',s.description);
     if(Number.isSafeInteger(s.memberPrice)&&s.memberPrice>0){
-      text(body,'b','회원가 '+s.memberPrice.toLocaleString('ko-KR')+'원');
-      if(s.packetFee===0)text(body,'small','등록 패킷 포함');
-      else if(Number.isSafeInteger(s.packetFee)&&s.packetFee>0)
-        text(body,'small','등록 패킷 포함 총 '+(s.memberPrice+s.packetFee).toLocaleString('ko-KR')+'원');
+      const fee=Number.isSafeInteger(s.packetFee)&&s.packetFee>0?s.packetFee:0;
+      text(body,'b','회원가 '+(s.memberPrice+fee).toLocaleString('ko-KR')+'원');
+      if(s.packetFee===0||fee>0)text(body,'small','등록 패킷 포함');
     }
   }
   if (!list.querySelector('a')) return;
