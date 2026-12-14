@@ -1,4 +1,4 @@
-const AROMA_MEMBERSHIP_URL = 'https://shop.doterra.com/KR/ko_KR/create-account/select-products/?linkgen=1&enrollerid=18572108';
+const AROMA_MEMBERSHIP_URL = 'https://doterra.me/wRvf1d';
 
 // order 오름차순으로 표시합니다. visible이 true이고 공식 URL이 있는 항목만 공개합니다.
 // images는 사이트 내 이미지 경로 배열, memberPrice는 구성 상품의 회원가 합계(원)입니다.
