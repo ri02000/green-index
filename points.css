@@ -84,3 +84,29 @@
  #pt-modal .pt-tools h3{font-size:12px}
  #pt-modal .pt-tools label{font-size:11px}
 }
+/* 조건과 결과를 함께 제공하며 두 영역의 스크롤 위치를 분리한다. */
+#pt-modal .pt-search{display:flex;gap:6px;margin:10px 0 4px}
+#pt-modal #pt-found::after{content:" ▾"}
+#pt-modal #pt-found[aria-expanded=true]::after{content:" ▴"}
+#pt-modal #pt-list{max-height:22dvh;overflow:auto}
+#pt-modal .pt-filters{grid-template-columns:minmax(0,1.7fr) minmax(106px,1fr);margin-top:10px;font-size:13px;font-weight:600}
+#pt-modal .pt-filters label{min-width:0}
+#pt-modal .pt-filters select,#pt-modal #pt-limit{display:block;width:100%;margin:4px 0 0}
+#pt-modal #pt-results{margin-top:16px;outline:none}
+#pt-modal #pt-results:focus-visible h3{color:#704782}
+#pt-modal .pt-foot{text-align:center}
+@media(min-width:861px) and (min-height:501px){
+ #pt-modal{width:min(1080px,96vw)}
+ #pt-modal .pt-scroll{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:20px}
+ #pt-modal #pt-edit,#pt-modal #pt-results{min-width:0;overflow:auto;padding:4px 10px 4px 4px;margin:0}
+ #pt-modal #pt-results{border-left:1px solid #e8dff0;padding-left:20px}
+ #pt-modal #pt-list{max-height:min(26dvh,240px)}
+ #pt-modal #pt-go{position:sticky;bottom:0}
+}
+@media(max-width:860px){
+ #pt-modal #pt-results:not(:has(.pt-result)){display:none}
+ #pt-modal .pt-foot{padding-block:6px}
+ #pt-modal .pt-filters select{padding-inline:4px}
+ #pt-modal .pt-picked .pt-row{padding-block:5px}
+ #pt-modal .pt-qty{gap:6px}
+}

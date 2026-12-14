@@ -41,3 +41,9 @@ for(const limit of [1,2,3]){
 const sum=pool.reduce((s,p)=>s+p.cost,0);
 assert.equal(combinations(pool,sum,1)[0].lines.length,pool.length);
 console.log(pool.length,'products, 1244 exhaustive cases, 27 catalog cases, full sum',sum/100);
+
+const easy=pool.find(p=>p.code==='60200212');
+assert.equal(easy.cost,3100);
+const extra=combinations(pool.filter(p=>p!==easy),12000-easy.cost,1);
+assert.equal(extra[0].total,8900);
+assert.ok(extra.every(r=>r.total<=8900 && r.lines.every(([code])=>code!==easy.code)));

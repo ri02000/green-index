@@ -25,19 +25,21 @@
           <h3>반드시 포함할 제품 <span id="pt-count"></span></h3>
           <div id="pt-chosen"></div>
         </div>
-        <div class="pt-filters">
-          <input type="search" id="pt-query" placeholder="제품명·번호 검색" aria-label="필수 제품 검색">
-          <select id="pt-category" aria-label="추가 추천 및 검색 카테고리"><option value="">전체 카테고리</option></select>
+        <div class="pt-search">
+          <input type="search" id="pt-query" placeholder="제품명 또는 제품번호 검색" aria-label="필수 제품 검색">
+          <button type="button" id="pt-found" aria-controls="pt-list" aria-expanded="true"></button>
         </div>
-        <div class="pt-help">검색어는 제품 찾기에만, 카테고리는 검색과 추가 추천에 적용됩니다.</div>
-        <div class="pt-tools"><h3 id="pt-found"></h3><label>추가 추천 · 품목당 최대 <input id="pt-limit" type="text" inputmode="numeric" value="1" aria-label="추가 추천 품목당 최대 수량">개</label></div>
         <div id="pt-list"></div>
+        <div class="pt-filters">
+          <label>추가 추천 카테고리<select id="pt-category"><option value="">전체 카테고리</option></select></label>
+          <label>추가 품목당 최대<input id="pt-limit" type="text" inputmode="numeric" value="1" aria-label="추가 추천 품목당 최대 수량"></label>
+        </div>
+        <button type="button" class="pt-primary" id="pt-go" data-pt="go">최적 조합 추천받기</button>
       </div>
-      <div id="pt-results" hidden></div>
+      <div id="pt-results" aria-label="추천 결과" role="region" tabindex="-1"></div>
     </div>
     <div class="pt-foot">
       <p>가격표 기준 모의 계산입니다. 중복 구매와 수량 한도는 공식몰에서 확인해 주세요. 장바구니와 주문에는 반영되지 않습니다.</p>
-      <button type="button" class="pt-primary" id="pt-go" data-pt="go">맞춤 조합 추천받기</button>
     </div>`;
   const launch=document.createElement('button');
   launch.type='button';
@@ -68,10 +70,16 @@
   const inCategory=p=>!category.value||p.category===category.value;
   function list(){
     const term=normalize(query.value);
-    const visible=catalog.filter(p=>inCategory(p)&&normalize([p.name,p.official_name,p.code,...(p.keywords||[])].join(' ')).includes(term));
-    el('found').textContent='제품 '+visible.length+'개';
+    const visible=catalog.filter(p=>normalize([p.name,p.official_name,p.code,...(p.keywords||[])].join(' ')).includes(term));
+    el('found').textContent=visible.length+'개';
     el('list').innerHTML=visible.map(p=>card(p,'choose')).join('')||'<p class="pt-empty">검색 결과가 없습니다.</p>';
   }
+  function showList(open){
+    el('list').hidden=!open;
+    el('found').setAttribute('aria-expanded',String(open));
+    el('found').setAttribute('aria-label',open?'제품 목록 접기':'제품 목록 펼치기');
+  }
+  el('found').onclick=()=>showList(el('list').hidden);
   function selections(){
     el('count').textContent=chosen.size+'종';
     el('chosen').innerHTML=Array.from(chosen,([code,q])=>card(lookup.get(code),'picked',q)).join('')||
@@ -101,8 +109,7 @@
   }
   function edit(){
     showing=false;results=[];
-    el('edit').hidden=false;el('results').hidden=true;el('results').replaceChildren();
-    el('go').textContent='맞춤 조합 추천받기';
+    el('results').innerHTML='<h3>추천 조합</h3><p class="pt-help">필수 제품을 고르지 않으면 선택한 카테고리의 모든 제품에서 추천합니다.</p>';
     balance();
   }
   function recommend(){
@@ -120,9 +127,7 @@
     if(fixed&&results.length<10)results.push({lines:locked,total:fixed});
     if(!results.length){el('notice').textContent='이 조건에서 보유 포인트로 담을 수 있는 제품이 없습니다.';return;}
     showing=true;
-    el('edit').hidden=true;
-    el('results').hidden=false;
-    el('go').textContent='제품 및 조건 다시 선택';
+    if(matchMedia('(max-width: 860px)').matches)showList(false);
     el('results').innerHTML=`<h3>추천 조합 ${results.length}개 · 잔여 포인트가 적은 순</h3>
       <p class="pt-help">${esc(category.value||'전체 카테고리')} · 필수 제품 수량 고정 · 추가 품목당 최대 ${Number(limit.value)}개</p>`+
       results.map((r,i)=>`<section class="pt-result">
@@ -130,8 +135,14 @@
         <div class="pt-result-meta">사용 ${format(r.total)} · 총 ${r.lines.reduce((s,l)=>s+l[1],0)}개</div>
         ${r.lines.map(([c,q])=>card(lookup.get(c),'result',q)).join('')}
       </section>`).join('');
-    scroller.scrollTop=0;
     balance();
+    el('results').scrollTop=0;
+    el('results').focus({preventScroll:true});
+    scroller.scrollTop=0;
+    if(scroller.clientWidth && el('results').offsetTop>el('edit').offsetTop){
+      const offset=el('go').getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+      scroller.scrollTop=Math.max(0,offset-scroller.clientHeight*0.52);
+    }
   }
   async function copy(button){
     const r=results[Number(button.dataset.index)];
@@ -154,14 +165,15 @@
     if(!ready){refresh();ready=true;}
     if(!dialog.open){dialog.showModal();wallet.focus();}
   };
-  query.oninput=list;
-  category.onchange=()=>{list();balance();};
+  query.oninput=()=>{list();showList(true);el('list').scrollTop=0;};
+  query.onfocus=()=>showList(true);
+  category.onchange=edit;
   wallet.oninput=()=>{edit();scroller.scrollTop=0;};
-  limit.oninput=balance;
-  wallet.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!showing)recommend();};
+  limit.oninput=edit;
+  wallet.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)recommend();};
   el('chosen').oninput=e=>{
     const row=e.target.closest('[data-code]');
-    if(row){chosen.set(row.dataset.code,e.target.value);row.querySelector('[data-pt="minus"]').disabled=!(+e.target.value>1);balance();}
+    if(row){chosen.set(row.dataset.code,e.target.value);row.querySelector('[data-pt="minus"]').disabled=!(+e.target.value>1);edit();}
   };
   dialog.addEventListener('click',e=>{
     const b=e.target.closest('[data-pt]');
@@ -169,12 +181,9 @@
     const action=b.dataset.pt;
     if(action==='close')return dialog.close();
     if(action==='copy')return copy(b);
-    if(action==='go'){
-      if(!showing)return recommend();
-      edit();scroller.scrollTop=0;return;
-    }
+    if(action==='go')return recommend();
     if(action==='reset'){
-      wallet.value=query.value=category.value='';limit.value='1';chosen.clear();
+      wallet.value=query.value=category.value='';limit.value='1';chosen.clear();showList(true);el('list').scrollTop=0;
       refresh();scroller.scrollTop=0;wallet.focus();return;
     }
     const code=b.closest('[data-code]').dataset.code;
@@ -185,14 +194,11 @@
       chosen.set(code,Number.isSafeInteger(q)?Math.max(1,q+(action==='plus'?1:-1)):1);
     }
     refresh();
-    if(action==='pick')scroller.scrollTop=0;
+    if(action==='pick'){scroller.scrollTop=0;el('edit').scrollTop=0;}
     if(action==='plus'||action==='minus'){
       const row=Array.from(el('chosen').children).find(n=>n.dataset.code===code);
       const control=row.querySelector('[data-pt="'+action+'"]');
       (control.disabled?row.querySelector('input'):control).focus({preventScroll:true});
     }
-  });
-  dialog.addEventListener('cancel',e=>{
-    if(showing){e.preventDefault();edit();scroller.scrollTop=0;}
   });
 })();
