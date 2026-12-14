@@ -22,8 +22,12 @@
     <div class="pt-scroll">
       <div id="pt-edit">
         <div class="pt-picked">
-          <h3>반드시 포함할 제품 <span id="pt-count"></span></h3>
+          <h3>꼭 포함할 제품 선택 <span id="pt-count"></span></h3>
           <div id="pt-chosen"></div>
+        </div>
+        <div id="pt-quick">
+          <h3>선호 제품 · 빠른 선택</h3>
+          <div id="pt-favorites"></div>
         </div>
         <div class="pt-search">
           <input type="search" id="pt-query" placeholder="제품명 또는 제품번호 검색" aria-label="필수 제품 검색">
@@ -80,7 +84,16 @@
     el('found').setAttribute('aria-label',open?'제품 목록 접기':'제품 목록 펼치기');
   }
   el('found').onclick=()=>showList(el('list').hidden);
+  const favorites=Array.from(new Set(typeof AROMA_POINT_FAVORITES==='undefined'?[]:AROMA_POINT_FAVORITES))
+    .map(code=>lookup.get(code)).filter(Boolean);
+  el('quick').hidden=!favorites.length;
   function selections(){
+    el('favorites').innerHTML=favorites.map(p=>{
+      const picked=chosen.has(p.code);
+      return `<button type="button" data-code="${esc(p.code)}" data-pt="pick" ${picked?'disabled':''}>
+        <span>${picked?'✓ ':''}${esc(p.name)} <small>${esc(p.volume)}</small></span>
+        <strong>${format(p.cost)}</strong></button>`;
+    }).join('');
     el('count').textContent=chosen.size+'종';
     el('chosen').innerHTML=Array.from(chosen,([code,q])=>card(lookup.get(code),'picked',q)).join('')||
       '<p class="pt-empty">원하는 제품을 먼저 선택하거나 보유 포인트만 입력해 보세요.</p>';
@@ -187,7 +200,7 @@
       refresh();scroller.scrollTop=0;wallet.focus();return;
     }
     const code=b.closest('[data-code]').dataset.code;
-    if(action==='pick')chosen.set(code,1);
+    if(action==='pick'&&!chosen.has(code))chosen.set(code,1);
     if(action==='remove')chosen.delete(code);
     if(action==='plus'||action==='minus'){
       const q=Number(chosen.get(code));

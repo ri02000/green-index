@@ -47,3 +47,6 @@ assert.equal(easy.cost,3100);
 const extra=combinations(pool.filter(p=>p!==easy),12000-easy.cost,1);
 assert.equal(extra[0].total,8900);
 assert.ok(extra.every(r=>r.total<=8900 && r.lines.every(([code])=>code!==easy.code)));
+const favoriteCodes=vm.runInNewContext(read('points-favorites.js')+';AROMA_POINT_FAVORITES');
+assert.equal(new Set(favoriteCodes).size,favoriteCodes.length);
+for(const code of favoriteCodes)assert.ok(pool.some(p=>p.code===code),code);

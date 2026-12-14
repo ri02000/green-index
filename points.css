@@ -110,3 +110,13 @@
  #pt-modal .pt-picked .pt-row{padding-block:5px}
  #pt-modal .pt-qty{gap:6px}
 }
+#pt-modal #pt-quick{margin-top:12px}
+#pt-modal #pt-favorites{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#pt-modal #pt-favorites button{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:1 1 auto;white-space:normal;text-align:left;padding:6px 8px;font-size:12px}
+#pt-modal #pt-favorites small{font-size:11px;font-weight:400}
+#pt-modal #pt-favorites strong{color:#663380;white-space:nowrap}
+#pt-modal #pt-favorites button:disabled{background:#e9dcf2;opacity:1}
+@media(max-width:540px){
+ #pt-modal #pt-favorites button{flex-basis:45%}
+ #pt-modal #pt-favorites button:nth-child(3){flex-basis:100%}
+}
