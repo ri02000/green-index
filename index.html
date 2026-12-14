@@ -253,6 +253,8 @@ header .header-note{margin-left:auto}
 .ah-prices .price-lines{margin-top:0!important;white-space:nowrap}
 .ah-sale{display:grid;justify-items:center;align-content:center;color:#70468a;background:#f5eef9;border-radius:9px;line-height:1.35;padding:5px 6px;font-size:11px;font-weight:600;letter-spacing:-.04em;white-space:nowrap}
 .ah-sale strong{font-size:18px;font-weight:800;letter-spacing:-.035em;color:#63377e}
+.product .ah-sale{min-width:72px;width:auto;background:#f7f2fa;color:#796487;font-weight:500;letter-spacing:0}
+.product .ah-sale strong{color:#624d72;font-size:13px;font-weight:700;letter-spacing:normal}
 #selectionReview .ah-review-sale{color:#683b82;font-weight:700}
 @media(max-width:540px){.ah-sale{padding:4px 3px}}
 @media(max-width:374px){
@@ -451,10 +453,10 @@ function salePrice(p){
 function saleLabel(p){
  return p.category==='신규회원용 키트'?'가입 전용':priceFmt(salePrice(p))||'확인 중';
 }
-function priceMarkup(p){
+function priceMarkup(p,title='아로마하루 판매가'){
  const original=referencePrices(p);
  if(p.category==='신규회원용 키트')return original;
- return '<div class="ah-prices">'+original+'<div class="ah-sale">아로마하루 판매가<strong>'+saleLabel(p)+'</strong></div></div>';
+ return '<div class="ah-prices">'+original+'<div class="ah-sale">'+title+'<strong>'+saleLabel(p)+'</strong></div></div>';
 }
 const referencePrices=p=>p.category==='신규회원용 키트'?'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72"><span style="display:block">소비자가 <strong>'+(priceFmt(p.price_krw)||'미확인')+'</strong></span><span>가입 회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>'+(p.pv?'<span style="display:block">PV '+esc(p.pv)+'</span>':'')+(p.save_krw?'<span style="display:block">카탈로그 절약액 '+priceFmt(p.save_krw)+'</span>':'')+'<span style="display:block;font-size:11px">신규회원 가입 전용 · 가입 시 조건 확인</span></div>':'<div class="price-lines" style="margin-top:8px;font-size:13px;line-height:1.6;color:#624D72">'+(priceFmt(p.price_krw)?'<span>소비자가 <strong>'+priceFmt(p.price_krw)+'</strong></span>':'<span>소비자가 확인 중</span>')+(priceFmt(p.member_price_krw)?'<span style="display:block">회원가 <strong>'+priceFmt(p.member_price_krw)+'</strong></span>':'')+(p.pv!==undefined&&p.pv!==''?'<span style="display:block">PV '+esc(String(p.pv))+'</span>':'')+'</div>';
 function memberCreditMarkup(p){const v=p.member_credit;if(v===undefined||v===null||v===''||!Number.isFinite(Number(v))||Number(v)<0)return '';const label='회원 크레딧 '+String(v);return '<span class="member-credit" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg viewBox="0 0 36 44" aria-hidden="true" focusable="false"><path d="M18 0C17 9 2 20 2 29a16 16 0 0 0 32 0C34 20 19 9 18 0Z"/></svg><span>'+esc(String(v))+'</span></span>'}
@@ -518,7 +520,7 @@ function prepareEnlargedCardPhoto(img){
  }catch(e){console.warn('Card photo measurement skipped',img.dataset.photoSku,e);}
 }
 
-function card(p,sharing=false){const preview=photoForCard(p);return `<article class="product"><div class="photo">${memberCreditMarkup(p)}${p.image_path?`<img class="${preview!==p.image_path?'photo-normalized':''} ${oilPhotoClass(p)}" src="${esc(preview)}" data-photo-sku="${esc(p.code)}" onload="prepareEnlargedCardPhoto(this)" loading="lazy" alt="${esc(p.name)} 제품 사진" onerror="this.onerror=null;this.hidden=true;this.insertAdjacentText('afterend','사진 불러오기 실패')">`:'<div class="unphoto">제품 사진<br>미확보</div>'}</div><div class="prod-body"><span class="cat">${esc(p.category)}</span><h3>${esc(p.name)}</h3><div class="meta">${esc(p.volume||'용량 미확인')} · #${esc(p.code)}</div>${priceMarkup(p)}<div class="desc">${sharing&&!p.share_approved?'<strong style="color:#9b4b15">⚠ 검증 전 정보 초안</strong><br>':''}${esc(p.summary||'상세 설명 미검증')}</div><div class="tag-list">${chipList(p,!sharing)}</div><div class="prod-actions"><button class="btn subtle" data-detail="${esc(p.code)}" style="padding:8px 10px;font-size:12px">자세히 보기</button>${sharing?'':`<label class="choose"><input type="checkbox" data-pick="${esc(p.code)}" ${selection.has(p.code)?'checked':''}>선택</label>`}</div><div><span class="pill ${p.verified_date?'':'pending'}">${esc(statusText(p))}</span></div></div></article>`}
+function card(p,sharing=false){const preview=photoForCard(p);return `<article class="product"><div class="photo">${memberCreditMarkup(p)}${p.image_path?`<img class="${preview!==p.image_path?'photo-normalized':''} ${oilPhotoClass(p)}" src="${esc(preview)}" data-photo-sku="${esc(p.code)}" onload="prepareEnlargedCardPhoto(this)" loading="lazy" alt="${esc(p.name)} 제품 사진" onerror="this.onerror=null;this.hidden=true;this.insertAdjacentText('afterend','사진 불러오기 실패')">`:'<div class="unphoto">제품 사진<br>미확보</div>'}</div><div class="prod-body"><span class="cat">${esc(p.category)}</span><h3>${esc(p.name)}</h3><div class="meta">${esc(p.volume||'용량 미확인')} · #${esc(p.code)}</div>${priceMarkup(p,'판매가')}<div class="desc">${sharing&&!p.share_approved?'<strong style="color:#9b4b15">⚠ 검증 전 정보 초안</strong><br>':''}${esc(p.summary||'상세 설명 미검증')}</div><div class="tag-list">${chipList(p,!sharing)}</div><div class="prod-actions"><button class="btn subtle" data-detail="${esc(p.code)}" style="padding:8px 10px;font-size:12px">자세히 보기</button>${sharing?'':`<label class="choose"><input type="checkbox" data-pick="${esc(p.code)}" ${selection.has(p.code)?'checked':''}>선택</label>`}</div><div><span class="pill ${p.verified_date?'':'pending'}">${esc(statusText(p))}</span></div></div></article>`}
 function bindCards(root){bindOilPhotos(root);root.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail));root.querySelectorAll('[data-pick]').forEach(x=>x.onchange=()=>{x.checked?selection.add(x.dataset.pick):selection.delete(x.dataset.pick);updateShare()});root.querySelectorAll('[data-tag-select]').forEach(b=>b.onclick=()=>{if(isShare)return;$('#tagfilter').value=b.dataset.tagSelect;render();window.scrollTo({top:0,behavior:'smooth'});});}
 function render(){
  const q=$('#search').value.trim(),cat=$('#category').value,
