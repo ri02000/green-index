@@ -453,7 +453,7 @@ function salePrice(p){
 function saleLabel(p){
  return p.category==='신규회원용 키트'?'가입 전용':priceFmt(salePrice(p))||'확인 중';
 }
-function priceMarkup(p,title='아로마하루 판매가'){
+function priceMarkup(p,title='판매가'){
  const original=referencePrices(p);
  if(p.category==='신규회원용 키트')return original;
  return '<div class="ah-prices">'+original+'<div class="ah-sale">'+title+'<strong>'+saleLabel(p)+'</strong></div></div>';
@@ -551,7 +551,7 @@ function renderSelectionReview(){
  list.innerHTML=[...selection].map(code=>{
   const p=byCode.get(code);if(!p)return '';
   const img=p.image_path?'<img src="'+esc(p.image_path)+'" alt="'+esc(p.name)+' 제품 사진" loading="lazy">':'<small>사진 없음</small>';
-  return '<div class="selection-review-row"><div class="selection-review-photo">'+img+'</div><div class="selection-review-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.volume||'')+' · #'+esc(code)+'</small><div class="selection-review-prices"><span>소비자가 <b>'+price(p.price_krw)+'</b></span><span>회원가 <b>'+price(p.member_price_krw)+'</b></span><span class="ah-review-sale">아로마하루 판매가 <b>'+saleLabel(p)+'</b></span></div></div><button type="button" class="btn outline selection-review-remove" data-review-remove="'+esc(code)+'" aria-label="'+esc(p.name)+' 선택 해제">해제</button></div>';
+  return '<div class="selection-review-row"><div class="selection-review-photo">'+img+'</div><div class="selection-review-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.volume||'')+' · #'+esc(code)+'</small><div class="selection-review-prices"><span>소비자가 <b>'+price(p.price_krw)+'</b></span><span>회원가 <b>'+price(p.member_price_krw)+'</b></span><span class="ah-review-sale">판매가 <b>'+saleLabel(p)+'</b></span></div></div><button type="button" class="btn outline selection-review-remove" data-review-remove="'+esc(code)+'" aria-label="'+esc(p.name)+' 선택 해제">해제</button></div>';
  }).join('')||'<p style="padding:16px 0;text-align:center">선택한 제품이 없습니다.</p>';
  list.scrollTop=previousScroll;
  $('#selectionReviewCopy').disabled=selection.size===0;
@@ -661,7 +661,7 @@ if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?locatio
  schedule();
 })();
 
-</script><script src="cart.js?v=19"></script><style>
+</script><script src="cart.js?v=20"></script><style>
 #ah-back-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;min-width:48px;min-height:48px;padding:7px 11px;border:1px solid #b99bc9;border-radius:14px;background:#fff;color:#68477F;box-shadow:0 3px 14px #49345426;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
 #ah-back-top[hidden]{display:none!important}#ah-back-top:hover{background:#F0E6F5}#ah-back-top:focus-visible{outline:3px solid #9874AD;outline-offset:3px}
 </style><button id="ah-back-top" type="button" hidden aria-label="페이지 맨 위로 이동"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>맨 위로</button><script>
