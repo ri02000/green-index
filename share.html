@@ -446,9 +446,15 @@ function photoForCard(p){
 }
 const priceFmt=n=>n!==undefined&&n!==null&&String(n).trim()&&Number.isFinite(Number(n))?Number(n).toLocaleString('ko-KR')+'원':'';
 function salePrice(p){
- const memberPrice=Number(p.member_price_krw);
- if(p.category==='신규회원용 키트'||!Number.isSafeInteger(memberPrice)||memberPrice<=0)return null;
- return Math.round(memberPrice * 1.15 / 1000) * 1000;
+ if(p.category==='신규회원용 키트')return null;
+ const retail=Number(p.price_krw),member=Number(p.member_price_krw);
+ if(!Number.isSafeInteger(retail)||!Number.isSafeInteger(member)||member<=0||retail<member)return null;
+ if(retail===member)return retail;
+ const sum=retail+member;
+ const unit=sum<=10000?100:1000;
+ if(!Number.isSafeInteger(sum+unit))return null;
+ const price=Math.min(retail,Math.floor((sum+unit)/(2*unit))*unit);
+ return price<member?null:price;
 }
 function saleLabel(p){
  return p.category==='신규회원용 키트'?'가입 전용':priceFmt(salePrice(p))||'확인 중';
