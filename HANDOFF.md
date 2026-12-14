@@ -122,3 +122,6 @@ points-favorites.js의 AROMA_POINT_FAVORITES 배열에서 제품번호 문자열
 
 ## 회원가입 안내
 membership-config.js의 AROMA_MEMBERSHIP_URL에 운영자가 제공한 도테라 공식 HTTPS 주소만 등록한다. 빈 값은 준비 중 상태로 유지된다. 상품 수는 DATA.length를 사용한다.
+
+## 가입 선택 팝업과 내부 대화상자
+membership-config.js에 직접 가입 URL을 유지하고 AROMA_MEMBERSHIP_SETS에 세트별 공식 생성 URL, 사이트 내 이미지 경로, 제목, 설명, 정수 회원가, 순서, 공개 여부를 기록한다. 실제 세트 구성과 URL을 대조한 뒤 visible을 true로 설정한다. 비공개 설정도 공개 저장소에 남으므로 개인정보나 비밀키는 넣지 않는다. 내부 확인과 복사 대화상자는 site-dialog.js, 장바구니 v21에서 사용한다.

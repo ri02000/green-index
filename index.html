@@ -280,7 +280,7 @@ header .header-note{margin-left:auto}
  .hero .membership p{margin:4px 0 8px}
  .membership h2{margin-bottom:2px}
 }
-</style><script defer src="membership-config.js"></script></head><body><header><div class="brand">🌿 아로마 하루<small>AROMA GUIDE &amp; SHOP</small></div><span class="ah-brand-doterra" aria-label="doTERRA">dōTERRA<sup>®</sup></span><span class="header-note">아로마 제품 정보 · 쇼핑 안내</span></header><main><section class="adminview"><section class="hero"><div><div class="eyebrow">향으로 만나는 좋은 하루🌿</div><h1 class="aroma-one-line">마음 돌봄&nbsp;·&nbsp;활력&nbsp;·&nbsp;일상 속 아로마</h1><p>오늘의 기분과 일상에 어울리는 아로마를 편하게 찾아보세요.</p><small class="hero-total">등록 상품 <b id="total">—</b>개</small></div>
+</style><link rel="stylesheet" href="membership.css?v=1"><script defer src="membership-config.js?v=2"></script><script defer src="membership.js?v=1"></script></head><body><header><div class="brand">🌿 아로마 하루<small>AROMA GUIDE &amp; SHOP</small></div><span class="ah-brand-doterra" aria-label="doTERRA">dōTERRA<sup>®</sup></span><span class="header-note">아로마 제품 정보 · 쇼핑 안내</span></header><main><section class="adminview"><section class="hero"><div><div class="eyebrow">향으로 만나는 좋은 하루🌿</div><h1 class="aroma-one-line">마음 돌봄&nbsp;·&nbsp;활력&nbsp;·&nbsp;일상 속 아로마</h1><p>오늘의 기분과 일상에 어울리는 아로마를 편하게 찾아보세요.</p><small class="hero-total">등록 상품 <b id="total">—</b>개</small></div>
 <aside class="membership" aria-labelledby="member-title">
   <h2 id="member-title">도테라 회원 혜택</h2>
   <strong>회원가로 구매하는 특별한 혜택</strong>
@@ -298,18 +298,6 @@ const BEST_ORDER=new Map(BEST_CODES.map((code,i)=>[code,i]));
 const byCode=new Map(DATA.map(p=>[p.code,p]));const selection=new Set();const $=s=>document.querySelector(s);const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isShare=location.pathname.endsWith('/share.html')||location.hash.startsWith('#s=');document.body.classList.toggle('is-share',isShare);
 const unique=[...new Set([...DATA.map(x=>x.category), '추천 선물 키트'])].sort();$('#category').innerHTML+='<option value="베스트">베스트</option>'+[...unique].map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('#total').textContent=DATA.length;
-document.addEventListener('DOMContentLoaded',()=>{
- if(typeof AROMA_MEMBERSHIP_URL!=='string'||!AROMA_MEMBERSHIP_URL.trim())return;
- let url;
- try{url=new URL(AROMA_MEMBERSHIP_URL);}catch{return;}
- if(url.protocol!=='https:'||url.username||url.password||url.port||
-    !(url.hostname==='doterra.com'||url.hostname.endsWith('.doterra.com')))return;
- const button=$('#member-guide'),link=document.createElement('a');
- link.id=button.id;link.textContent=button.textContent;
- link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
- button.replaceWith(link);$('#member-pending').remove();
-});
-
 // Full-field, Unicode-safe AND/OR search. Medical claims are NOT inferred from metadata.
 const textNorm=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\u200b-\u200d]/g,'').replace(/[·ㆍ・_–—()\[\]{},./\\-]/g,' ').replace(/\s+/g,' ').trim();
 const tightNorm=s=>textNorm(s).replace(/\s/g,'');
@@ -621,12 +609,12 @@ $('#search').oninput=render;$('#category').onchange=render;$('#tagfilter').oncha
 async function copySelectedProducts(fromReview=false){
  if(!selection.size)return;
  const link=new URL('share.html#s='+[...selection].join(','),location.href).href;
- if(location.protocol==='file:'){window.open(link,'_blank','noopener');return}
+ if(location.protocol==='file:'){showSiteDialog({title:'공유 화면 미리보기',preview:link});return}
  try{
   await navigator.clipboard.writeText(link);
   if(fromReview)$('#selectionReviewStatus').textContent='선택한 '+selection.size+'개 제품의 링크를 복사했습니다.';
   else{$('#sharebtn').textContent='✓ 링크 복사 완료';setTimeout(()=>$('#sharebtn').textContent='🔗 선택 제품 링크 복사',2300);}
- }catch(e){prompt('맞춤 URL 복사',link);}
+ }catch(e){showSiteDialog({title:'맞춤 URL 복사',value:link});}
 }
 $('#sharebtn').onclick=()=>copySelectedProducts();
 $('#selectionReviewCopy').onclick=()=>copySelectedProducts(true);
@@ -701,7 +689,7 @@ if(isShare){let codes=decodeURIComponent(location.hash.startsWith('#s=')?locatio
  schedule();
 })();
 
-</script><script src="cart.js?v=20"></script><style>
+</script><script src="site-dialog.js?v=1"></script><script src="cart.js?v=21"></script><style>
 #ah-back-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;min-width:48px;min-height:48px;padding:7px 11px;border:1px solid #b99bc9;border-radius:14px;background:#fff;color:#68477F;box-shadow:0 3px 14px #49345426;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
 #ah-back-top[hidden]{display:none!important}#ah-back-top:hover{background:#F0E6F5}#ah-back-top:focus-visible{outline:3px solid #9874AD;outline-offset:3px}
 </style><button id="ah-back-top" type="button" hidden aria-label="페이지 맨 위로 이동"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>맨 위로</button><script>

@@ -102,3 +102,6 @@ function salePrice(?int $r, ?int $m, string $category): ?int {
     return $price < $m ? null : $price;
 }
 ```
+
+## 팝업 원칙 (2026-12-14)
+내부 팝업은 HTML dialog 또는 페이지 내부 모달로 구현한다. window.open을 사용하지 않는다. 도테라 공식몰 및 외부 가입은 사용자가 직접 클릭하는 일반 새 탭 링크로 제공한다. 팝업 예외 설정에 의존하지 않는다. 카드 결제 도입 시 선택한 PG사의 최신 공식 결제창 구현 지침을 따른다.

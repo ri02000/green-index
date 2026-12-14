@@ -279,7 +279,7 @@
     const next=[...get('ah-cart-list').querySelectorAll('[data-ah-action]')].find(x=>x.dataset.ahCode===code&&x.dataset.ahAction===b.dataset.ahAction&&!x.disabled);
     if(next)next.focus();else get('ah-cart-close').focus();
   });
-  get('ah-cart-clear').onclick=()=>{if(cart.size&&window.confirm('장바구니의 상품을 모두 비울까요?')){cart.clear();save();renderCart();}};
+  get('ah-cart-clear').onclick=()=>{if(cart.size)showSiteDialog({title:'장바구니의 상품을 모두 비울까요?',accept:'모두 비우기',onAccept:()=>{cart.clear();save();renderCart();}});};
   get('ah-cart-copy').onclick=async()=>{
     const s=stats();
     const lines=['아로마 하루 장바구니',...Array.from(cart,([code,qty])=>{
@@ -288,7 +288,7 @@
     }),'소비자가 합계: '+totalText(s,'retail',money),'회원가 합계: '+totalText(s,'member',money),'판매가 합계: '+(s.saleMissing?'확인 필요':money(s.sale)),'물방울 크레딧 합계: '+totalText(s,'credit'),'PV 합계: '+totalText(s,'pv'),'총 수량: '+s.count+'개','정상 회원 크레딧 기준. 상품 목록이며 주문·결제 내역이 아닙니다.'];
     const value=lines.join('\n');
     try{await navigator.clipboard.writeText(value);get('ah-cart-message').textContent='상품 목록을 복사했어요.';}
-    catch(e){window.prompt('상품 목록을 복사하세요.',value);}
+    catch(e){showSiteDialog({title:'상품 목록을 복사하세요.',value});}
   };
 
   // Public orders use manual sharing. Only the existing test mode posts to Apps Script.
@@ -499,7 +499,7 @@
   get('ah-cart-order').onclick=startOrder;
   get('ah-order-copy-bank').onclick=async()=>{
     try{await navigator.clipboard.writeText(transferAccount.number);get('ah-order-bank-status').textContent='계좌번호를 복사했어요.';}
-    catch(e){window.prompt('계좌번호를 복사하세요.',transferAccount.number);}
+    catch(e){showSiteDialog({title:'계좌번호를 복사하세요.',value:transferAccount.number});}
   };
   get('ah-order-back').onclick=()=>order.close();
   get('ah-order-form').addEventListener('submit',async e=>{
@@ -510,12 +510,13 @@
       const amounts=orderAmounts(orderStats);
       const data={requestId:orderRequestId,name:'[모의 주문] '+val('name'),phone:val('phone'),email:'',address:[val('postcode'),val('address'),val('detail')].filter(Boolean).join(' '),items:orderSummary()+'\n판매가 합계 '+money(amounts.subtotal)+' / 배송비 '+money(amounts.shipping),subtotal:amounts.subtotal,shipping:amounts.shipping,quantity:orderStats.count,total:amounts.total,credit:totalText(orderStats,'credit'),note:'모의 주문입니다. 발송 금지. 받는 분: '+val('recipient')+' / 입금 예정자: '+val('payer')+' / '+val('note'),consent:get('ah-order-consent').checked,products:orderItems.map(([code,qty])=>({code:String(code),qty,salePrice:salePrice(byCode.get(code)),subtotal:salePrice(byCode.get(code))*qty}))};
       const post=document.createElement('form');post.method='POST';post.action=orderEndpoint;post.target='_blank';post.setAttribute('rel','noopener');
-      const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(data);post.append(input);document.body.append(post);
-      try{post.submit();get('ah-order-status').textContent='테스트 주문을 전송했습니다. 새 탭의 실제 접수 결과를 확인하세요.';}finally{post.remove();}
+      const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(data);post.append(input);
+      showSiteDialog({title:'모의 주문 확인',message:orderSummary()+'\n총 송금액 '+money(amounts.total),accept:'테스트 전송 ↗',form:post,
+        onAccept:()=>{get('ah-order-status').textContent='새 탭에서 테스트 주문의 실제 접수 결과를 확인하세요.';}});
       return;
     }
     const amounts=orderAmounts(orderStats);
-    if(!window.confirm('주문 내용 확인\n\n'+orderSummary()+'\n판매가 합계 '+money(amounts.subtotal)+'\n배송비 '+money(amounts.shipping)+'\n총 송금액 '+money(amounts.total)+'\n\n주문서를 공유하거나 복사할까요?'))return;
+    showSiteDialog({title:'주문 내용 확인',message:orderSummary()+'\n판매가 합계 '+money(amounts.subtotal)+'\n배송비 '+money(amounts.shipping)+'\n총 송금액 '+money(amounts.total)+'\n\n주문서를 공유하거나 복사할까요?',accept:'공유 또는 복사',onAccept:async()=>{
     if(typeof navigator.share!=='function'){await copyOrder();return;}
     try{
       await navigator.share({text:orderText()});
@@ -523,6 +524,7 @@
     }catch(e){
       if(e.name!=='AbortError')await copyOrder();
     }
+    }});
   });
   order.addEventListener('close',()=>{
     closeAddressSearch();get('ah-address-status').textContent='';
