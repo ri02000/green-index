@@ -1,0 +1,39 @@
+html.promise-open,html.promise-open body{overflow:hidden;overscroll-behavior:none}
+#ah-promise{
+  --space:clamp(18px,4vw,36px);
+  box-sizing:border-box;position:fixed;inset:0;transform:none;margin:auto;
+  width:min(548px,94vw);height:fit-content;min-height:0;max-height:92vh;max-height:92dvh;
+  border:1px solid #dfcee9;border-radius:24px;padding:0;overflow:hidden;
+  color:#392843;background:#fff;box-shadow:0 24px 76px #29193640;
+  text-align:center;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5
+}
+#ah-promise[open]{display:flex;flex-direction:column}
+#ah-promise::backdrop{background:rgba(38,25,46,.46)}
+#ah-promise .promise-content{padding:clamp(22px,3.6vh,34px) var(--space) 4px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#ah-promise .promise-kicker,#ah-promise .promise-caption{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.16em;color:#795888}
+#ah-promise svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ah-promise .promise-emblem svg{width:50px;height:50px;stroke-width:1.45;margin:16px auto 10px;color:#86599c}
+#ah-promise .promise-brand{font:500 32px/1.15 Georgia,serif;letter-spacing:-.045em;color:#553466}
+#ah-promise sup{font:12px system-ui;vertical-align:super;margin-left:2px}
+#ah-promise .promise-caption{margin-top:5px;font-size:11px;letter-spacing:.13em}
+#promise-title{font-size:clamp(21px,5.7vw,30px);letter-spacing:-.045em;line-height:1.35;margin:22px 0 12px;color:#392544}
+#ah-promise p{margin:0;text-wrap:balance;line-height:1.75;font-size:17px;color:#4c4053;letter-spacing:-.02em}
+#ah-promise .promise-pair{display:grid;grid-template-columns:1fr 1fr;background:#f7f2fa;border-radius:15px;margin:20px 0 16px;padding:16px 0;color:#68417c;font-size:17px;font-weight:700}
+#ah-promise .promise-pair span{display:flex;align-items:center;justify-content:center;gap:8px}
+#ah-promise .promise-pair span+span{border-left:1px solid #dfcfe8}
+#ah-promise .promise-motto{font-size:15px;color:#695775}
+#ah-promise .promise-action{flex:none;padding:16px var(--space) 24px}
+#ah-promise button{width:100%;min-height:52px;border:0;border-radius:14px;background:#704782;color:white;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+#ah-promise button:hover{background:#5c376e}
+#ah-promise button:focus-visible{outline:3px solid #b998ca;outline-offset:3px}
+@media(max-width:480px),(max-height:700px){
+ #ah-promise .promise-content{padding-top:18px}
+ #ah-promise .promise-emblem svg{width:40px;height:40px;margin:10px auto 6px}
+ #ah-promise .promise-brand{font-size:27px}
+ #promise-title{margin:14px 0 10px}
+ #ah-promise p{font-size:16px;line-height:1.6}
+ #ah-promise .promise-pair{font-size:15px;margin:14px 0;padding:12px 0}
+ #ah-promise .promise-pair span{gap:4px}
+ #ah-promise .promise-pair svg{width:23px;height:23px}
+ #ah-promise .promise-action{padding-block:12px 17px}
+}
