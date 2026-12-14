@@ -1,8 +1,9 @@
 (() => {
   if (document.body.classList.contains('is-share') || typeof HTMLDialogElement === 'undefined') return;
-  const key = 'aromaharu.promise.v1';
+  const key = 'aromaharu.promise.hiddenDay';
+  const koreaDay = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
   for (const storage of ['localStorage','sessionStorage']) {
-    try { if (window[storage].getItem(key)==='seen') return; } catch {}
+    try { if (window[storage].getItem(key)===koreaDay()) return; } catch {}
   }
   const shield = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c4 3 8 4 11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7c3 0 7-1 11-4Z"/><path d="m11 15.5 3.5 3.5 7-7"/></svg>';
   const dialog = document.createElement('dialog');
@@ -24,12 +25,14 @@
       </div>
       <p class="promise-motto">향기의 시작부터 고객님의 손길에 닿는 순간까지, 정직함을 담겠습니다.</p>
     </div>
-    <div class="promise-action"><button type="button" autofocus>향기로운 하루 시작하기</button></div>`;
+    <div class="promise-action">
+      <label><input type="checkbox" autocomplete="off"> 오늘 하루 보지 않기</label>
+      <button type="button" autofocus>향기로운 하루 시작하기</button></div>`;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.addEventListener('close',()=>{
     document.documentElement.classList.remove('promise-open');
-    for (const storage of ['localStorage','sessionStorage']) {
-      try { window[storage].setItem(key,'seen'); break; } catch {}
+    if (dialog.querySelector('input').checked) for (const storage of ['localStorage','sessionStorage']) {
+      try { window[storage].setItem(key,koreaDay()); break; } catch {}
     }
     dialog.remove();
   },{once:true});

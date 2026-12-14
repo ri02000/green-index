@@ -131,3 +131,6 @@ membership-config.js에 직접 가입 URL을 유지하고 AROMA_MEMBERSHIP_SETS�
 
 ## 가입 카드 5종
 membership-config.js의 AROMA_MEMBERSHIP_SETS에서 자유 선택까지 관리한다. order와 visible로 순서와 공개를 변경한다. images 배열과 memberPrice는 선택 사항이다. packetFee는 별도 등록 패킷 비용이며 0이면 포함이다. 공식몰에서 링크를 하나씩 열고 실제 선택 내역을 대조한다.
+
+## 정품 안내 표시 기준 변경
+메인 접속 및 새로고침 때 표시한다. 오늘 하루 보지 않기 선택 후 닫으면 한국 날짜가 바뀔 때까지 숨긴다. 과거 최초 1회 기록은 무시한다.
