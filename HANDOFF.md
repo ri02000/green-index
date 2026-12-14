@@ -128,3 +128,6 @@ membership-config.js에 직접 가입 URL을 유지하고 AROMA_MEMBERSHIP_SETS�
 
 ## 첫 방문 안내
 메인에서만 promise.js와 promise.css를 사용한다. 닫으면 브라우저의 aromaharu.promise.v1에 seen을 저장한다. 공유 경로는 건너뛴다.
+
+## 가입 카드 5종
+membership-config.js의 AROMA_MEMBERSHIP_SETS에서 자유 선택까지 관리한다. order와 visible로 순서와 공개를 변경한다. images 배열과 memberPrice는 선택 사항이다. packetFee는 별도 등록 패킷 비용이며 0이면 포함이다. 공식몰에서 링크를 하나씩 열고 실제 선택 내역을 대조한다.

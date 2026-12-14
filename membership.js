@@ -8,11 +8,10 @@
     try {
       const u = new URL(value);
       if (u.protocol === 'https:' && !u.username && !u.password && !u.port &&
-          (u.hostname === 'doterra.com' || u.hostname.endsWith('.doterra.com'))) return u;
+          (u.hostname === 'doterra.me' || u.hostname === 'doterra.com' || u.hostname.endsWith('.doterra.com'))) return u;
     } catch {}
     return null;
   }
-  const direct = official(typeof AROMA_MEMBERSHIP_URL === 'string' ? AROMA_MEMBERSHIP_URL : '');
   const sets = typeof AROMA_MEMBERSHIP_SETS !== 'undefined' && Array.isArray(AROMA_MEMBERSHIP_SETS)
     ? AROMA_MEMBERSHIP_SETS : [];
   const modal = document.createElement('dialog');
@@ -33,40 +32,46 @@
     parent.append(node);
     return node;
   };
+  const grid = text(list,'div','');
+  grid.className='join-grid';
   function card(url) {
     const a = document.createElement('a');
     a.href = url.href;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    list.append(a);
+    grid.append(a);
     return a;
   }
   const rank = s => Number.isFinite(s.order) ? s.order : Infinity;
   for (const s of sets.filter(s=>s?.visible===true).sort((a,b)=>rank(a)-rank(b))) {
     const url = official(s.url);
-    if (!url || url.href === direct?.href ||
-        !(Number.isSafeInteger(s.memberPrice) && s.memberPrice>0) ||
-        ![s.image,s.title,s.description].every(v=>typeof v==='string' && v.trim())) continue;
-    let src;
-    try {src = new URL(s.image,document.baseURI);} catch {continue;}
-    if (src.origin !== location.origin || !['http:','https:'].includes(src.protocol)) continue;
-    const a = card(url);
-    const img = new Image();
-    img.alt = '';
-    img.loading = 'lazy';
-    img.src = src.href;
-    const body = document.createElement('div');
-    a.append(img,body);
+    if (!url || typeof s.title!=='string' || !s.title.trim()) continue;
+    const number=String(grid.childElementCount+1).padStart(2,'0');
+    const a=card(url);
+    const art=text(a,'div','');
+    art.className='join-art';
+    text(art,'small',number);
+    const pictures=text(art,'div','');
+    for(const path of Array.isArray(s.images)?s.images:[s.image]){
+      if(typeof path!=='string'||!path.trim())continue;
+      let src;
+      try {src=new URL(path,document.baseURI);} catch {continue;}
+      if(src.origin!==location.origin || !['http:','https:'].includes(src.protocol))continue;
+      const img=new Image();
+      img.alt='';
+      img.onerror=()=>img.remove();
+      img.src=src.href;
+      pictures.append(img);
+    }
+    const body=text(a,'div','');
     text(body,'strong',s.title);
-    text(body,'span',s.description);
-    text(body,'b','회원가 '+s.memberPrice.toLocaleString('ko-KR')+'원');
-  }
-  if (direct) {
-    const a = card(direct);
-    a.className = 'join-direct';
-    const icon = text(a,'i','＋');
-    icon.setAttribute('aria-hidden','true');
-    text(a,'strong','원하는 제품 직접 선택하기');
+    if(s.description)text(body,'span',s.description);
+    if(Number.isSafeInteger(s.memberPrice)&&s.memberPrice>0){
+      text(body,'b','회원가 '+s.memberPrice.toLocaleString('ko-KR')+'원');
+      if(s.packetFee===0)text(body,'small','등록 패킷 포함');
+      else if(Number.isSafeInteger(s.packetFee)&&s.packetFee>0)
+        text(body,'small','등록 패킷 포함 총 '+(s.memberPrice+s.packetFee).toLocaleString('ko-KR')+'원');
+    }
   }
   if (!list.querySelector('a')) return;
   document.body.append(modal);
