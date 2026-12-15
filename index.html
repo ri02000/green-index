@@ -7,7 +7,8 @@
 :root{--ink:#3F3249;--forest:#C8A2D0;--safe-bottom:env(safe-area-inset-bottom,0px)}
 button,input,select{-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #A47BB9;outline-offset:2px}
-.product .desc{overflow-wrap:anywhere}
+.product .desc{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:42px;flex:none}
+@media(max-width:660px){.product .desc{height:54px;-webkit-line-clamp:3}}
 .notice{display:flex;gap:8px;flex-wrap:wrap;background:#fff7e7;border:1px solid #ead9ae;color:#75603e;padding:12px 15px;border-radius:12px;font-size:12px;line-height:1.5;margin:5px 0 14px}
 .notice strong{white-space:nowrap;color:#684e1c}
 .modal-content{overscroll-behavior:contain}
