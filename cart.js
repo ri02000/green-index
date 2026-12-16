@@ -282,7 +282,7 @@
   get('ah-cart-clear').onclick=()=>{if(cart.size)showSiteDialog({title:'장바구니의 상품을 모두 비울까요?',accept:'모두 비우기',onAccept:()=>{cart.clear();save();renderCart();}});};
   get('ah-cart-copy').onclick=async()=>{
     const s=stats();
-    const lines=['아로마 하루 장바구니',...Array.from(cart,([code,qty])=>{
+    const lines=['아로마하루 장바구니',...Array.from(cart,([code,qty])=>{
       const p=byCode.get(code);
       return p.name+' (#'+code+') × '+qty+' | 판매가 '+saleLine(p,qty)+' | 소비자가 '+shown(number(p.price_krw),money)+' | 회원가 '+shown(number(p.member_price_krw),money)+' | 물방울 '+shown(number(p.member_credit))+' /개 | PV '+shown(number(p.pv))+' /개';
     }),'소비자가 합계: '+totalText(s,'retail',money),'회원가 합계: '+totalText(s,'member',money),'판매가 합계: '+(s.saleMissing?'확인 필요':money(s.sale)),'물방울 크레딧 합계: '+totalText(s,'credit'),'PV 합계: '+totalText(s,'pv'),'총 수량: '+s.count+'개','정상 회원 크레딧 기준. 상품 목록이며 주문·결제 내역이 아닙니다.'];
@@ -462,7 +462,7 @@
   function orderText(){
     const val=id=>get('ah-order-'+id).value.trim();
     const name=val('name'),amounts=orderAmounts(orderStats);
-    return ['[아로마 하루 무통장 입금 주문 요청]',
+    return ['[아로마하루 무통장 입금 주문 요청]',
       ...orderProductLines(),'총 상품 수량: '+orderStats.count+'개',
       '주문자: '+name,'연락처: '+val('phone'),
       '받는 분: '+(val('recipient')||name),'우편번호: '+val('postcode'),'배송지: '+[val('address'),val('detail')].filter(Boolean).join(' '),
