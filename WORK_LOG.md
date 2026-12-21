@@ -160,3 +160,9 @@ a5d9a61 기준 추천인 링크 보존. 실설정은 직접 선택 1개. 로컬 
 
 ## 2026-12-15 정품 팝업 새로고침
 promise v2로 접속 시 표시하고 선택 시에만 한국 날짜를 저장한다. 공유 화면은 제외한다.
+
+## 2026-12-21 14:55 KST · 공식 자료 대조
+CSV 및 두 HTML DATA 각각 348개, 승인 25개, 미승인 323개, 중복·비교 필드 불일치·빈 이미지 경로 0. JSON 파싱 성공. 실제 이미지 응답 및 JS 구문 미검사.
+- 60203830 온가드 소프트젤: 공식 쇼핑몰 검색 자료 소비자가 52,000원/회원가 39,000원 기존과 일치. 쇼핑몰은 1일 2회 1캡슐, 공식 고시 PDF는 1일 1회 2캡슐로 상충. 승인 및 가격 유지. https://shop.doterra.com/KR/ko_KR/shop/onguard-softgels/ ; https://media.doterra.com/kr/ko/product-information-disclosure/on-guard-softgels.pdf
+- 60214185 면역과 항산화 키트: 검색 자료 소비자가 84,000원/회원가 63,000원 일치, 구성 온가드 소프트젤 및 트라이즈. https://shop.doterra.com/KR/ko_KR/shop/immune-and-antioxidant-kit/ . 상세 필드 미확인, 승인 유지.
+- 공식 홈페이지 및 쇼핑몰 메인 직접 열람 실패. 온가드 및 건강기능식품 카테고리 검색 색인 일부만 확인, 전체 SKU/페이지네이션/누락 수 미확정. 최신 가격 확인 0, 상품 수정 0. verification/README.md 404. 다음 후보 60207910 트라이즈 및 관련 키트.
